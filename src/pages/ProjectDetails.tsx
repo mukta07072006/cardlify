@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import AppShell from '@/components/AppShell';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
@@ -6,7 +7,7 @@ import ProjectTabs from '@/components/ProjectTabs';
 import { buildCsv } from '@/lib/csv';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Eyebrow, Wordmark } from '@/components/studio';
+import { Eyebrow } from '@/components/studio';
 import { toast } from 'sonner';
 import { useUserRole } from '@/hooks/useUserRole';
 import { formatCloseMoment } from '@/lib/formWindow';
@@ -506,8 +507,8 @@ export default function ProjectDetails() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
-      <header className="sticky top-0 z-50 border-b border-foreground/10 bg-background/80 backdrop-blur-xl">
+    <AppShell>
+      <header className="sticky top-16 z-40 border-b border-foreground/10 bg-background/80 backdrop-blur-xl lg:top-0">
         <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-6">
           <div className="flex min-w-0 items-center gap-4">
             <Button
@@ -519,10 +520,6 @@ export default function ProjectDetails() {
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
-            <Link to="/" className="hidden shrink-0 sm:block">
-              <Wordmark className="text-[1.1rem]" />
-            </Link>
-            <span className="hidden h-5 w-px bg-foreground/15 sm:block" />
             <div className="min-w-0">
               <h1 className="truncate text-sm font-medium tracking-tight">{project?.project_name}</h1>
               <p className="mono-label mt-0.5 flex items-center gap-2 text-[9px] text-foreground/35">
@@ -1022,6 +1019,6 @@ export default function ProjectDetails() {
           </div>
         </div>
       </main>
-    </div>
+    </AppShell>
   );
 }

@@ -1,11 +1,11 @@
 import { useState } from 'react';
+import AppShell from '@/components/AppShell';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import SharedHeader from '@/components/SharedHeader';
 import { Eyebrow, StudioFooter } from '@/components/studio';
 import { toast } from 'sonner';
 import { generateProjectSlug } from '@/lib/urlUtils';
@@ -145,8 +145,7 @@ export default function NewProject() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <SharedHeader />
+    <AppShell>
 
       <main className="mx-auto max-w-[900px] px-5 py-12 sm:px-6 lg:py-16">
         <Link
@@ -313,6 +312,6 @@ export default function NewProject() {
       </main>
 
       <StudioFooter />
-    </div>
+    </AppShell>
   );
 }
