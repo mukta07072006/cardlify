@@ -33,14 +33,13 @@ export function useUserRole(): UserRoleData {
     const fetchUserData = async () => {
       try {
         // Fetch role
-        const { data: roleData } = await supabase
+        const { data: roleRows } = await supabase
           .from('user_roles')
           .select('role')
-          .eq('user_id', user.id)
-          .maybeSingle();
+          .eq('user_id', user.id);
 
-        if (roleData) {
-          setRole(roleData.role as AppRole);
+        if (roleRows?.length) {
+          setRole(roleRows.some((r) => r.role === 'admin') ? 'admin' : 'user');
         }
 
         // Fetch subscription tier from profile

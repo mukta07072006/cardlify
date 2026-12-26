@@ -37,8 +37,8 @@ export default function LovelyPeople() {
 
       if (error) throw error;
       setPeople(data || []);
-    } catch (error: any) {
-      console.error('Error:', error.message);
+    } catch (error) {
+      console.error('Error:', error instanceof Error ? error.message : error);
       toast.error('SYNC_ERROR');
     } finally {
       setLoading(false);
@@ -68,10 +68,10 @@ export default function LovelyPeople() {
         setNewName('');
         setShowAdd(false);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Add person error', err);
       // Row-Level Security violation (client cannot insert) — show clearer guidance
-      if (err?.code === '42501') {
+      if ((err as { code?: string })?.code === '42501') {
         toast.error('DB_PERMISSION_DENIED — check RLS policy for lovely_people');
       } else {
         toast.error('ADD_FAILED');

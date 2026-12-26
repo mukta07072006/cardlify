@@ -38,6 +38,7 @@ interface Project {
   status: string;
   created_at: string;
   project_mode: string | null;
+  slug?: string | null;
   submission_count?: number;
 }
 
@@ -46,9 +47,16 @@ export default function Dashboard() {
   const { isAdmin, isElite, loading: roleLoading } = useUserRole();
   const navigate = useNavigate();
   const [projects, setProjects] = useState<Project[]>([]);
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [loading, setLoading] = useState(true);
 
   const canCreateProject = isElite || projects.length === 0;
+  const visibleProjects = projects.filter((project) =>
+    (statusFilter === 'all' || project.status === statusFilter) &&
+    project.project_name.toLowerCase().includes(query.trim().toLowerCase()));
+  const totalEntries = projects.reduce((sum, p) => sum + (p.submission_count ?? 0), 0);
+  const activeCount = projects.filter((p) => p.status === 'active').length;
 
   useEffect(() => {
     if (!authLoading && !user) navigate('/auth');
@@ -60,9 +68,13 @@ export default function Dashboard() {
 
   const fetchProjects = async () => {
     try {
+      // Owner filter is required: RLS also exposes other people's active
+      // projects for the public form page, so an unfiltered select leaks them
+      // into the dashboard and breaks the free-plan project count.
       const { data: projectsData, error: projectsError } = await supabase
         .from('projects')
         .select('*')
+        .eq('user_id', user!.id)
         .order('created_at', { ascending: false });
 
       if (projectsError) throw projectsError;
@@ -184,7 +196,49 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="mt-12">
+        {projects.length > 0 && (
+          <div className="mt-12 flex flex-col gap-4">
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { label: 'Projects', value: projects.length },
+                { label: 'Live now', value: activeCount },
+                { label: 'Total entries', value: totalEntries },
+              ].map((stat) => (
+                <div key={stat.label} className="surface-flat px-5 py-4">
+                  <p className="font-display text-2xl tabular-nums">{stat.value}</p>
+                  <p className="mono-label mt-1 text-[9px] text-foreground/40">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search projects…"
+                aria-label="Search projects"
+                className="h-11 flex-1 rounded-full border border-foreground/15 bg-white/70 px-5 text-sm outline-none transition focus:border-foreground/40"
+              />
+              <div className="flex gap-1 rounded-full border border-foreground/10 bg-white/50 p-1">
+                {(['all', 'active', 'inactive'] as const).map((status) => (
+                  <button
+                    key={status}
+                    type="button"
+                    onClick={() => setStatusFilter(status)}
+                    className={`rounded-full px-4 py-2 text-xs capitalize transition ${
+                      statusFilter === status
+                        ? 'bg-foreground text-paper'
+                        : 'text-foreground/50 hover:text-foreground'
+                    }`}
+                  >
+                    {status}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-8">
           {projects.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-[2rem] border border-dashed border-foreground/20 bg-white/40 px-6 py-24 text-center">
               <div className="grid h-16 w-16 place-items-center rounded-2xl bg-lilac/70">
@@ -200,7 +254,7 @@ export default function Dashboard() {
             </div>
           ) : (
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {projects.map((project) => (
+              {visibleProjects.map((project) => (
                 <article
                   key={project.id}
                   className="hover-lift group flex flex-col overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-white/60"
@@ -267,6 +321,18 @@ export default function Dashboard() {
                         Open project
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={async () => {
+                          await navigator.clipboard.writeText(
+                            `${window.location.origin}/f/${project.slug || project.id}`,
+                          );
+                          toast.success('Share link copied');
+                        }}
+                      >
+                        Copy link
+                      </Button>
 
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
@@ -303,6 +369,11 @@ export default function Dashboard() {
                 </article>
               ))}
             </div>
+          )}
+          {projects.length > 0 && visibleProjects.length === 0 && (
+            <p className="py-16 text-center text-sm text-foreground/45">
+              No projects match “{query}”.
+            </p>
           )}
         </div>
       </main>

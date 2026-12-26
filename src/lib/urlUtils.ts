@@ -14,7 +14,7 @@ export function generateProjectSlug(projectName: string): string {
     .trim()
     .replace(/\s+/g, '-')
     // Remove special characters except alphanumeric and hyphens
-    .replace(/[^a-z0-9\-]/g, '')
+    .replace(/[^a-z0-9-]/g, '')
     // Replace multiple hyphens with single hyphen
     .replace(/-+/g, '-')
     // Remove leading/trailing hyphens
@@ -62,7 +62,7 @@ export function extractProjectId(slug: string): string | null {
 export function generateSubmissionUrl(projectId: string, projectName?: string): string {
   // For now, we'll keep using the ID-based URLs for simplicity
   // But we can enhance this later to use slugs
-  return `${window.location.origin}/submit/${projectId}`;
+  return `${window.location.origin}/f/${projectId}`;
 }
 
 /**
@@ -71,9 +71,11 @@ export function generateSubmissionUrl(projectId: string, projectName?: string): 
  * @param projectId - The project ID
  * @returns A user-friendly URL string
  */
-export function generateShareableUrl(projectName: string, projectId: string): string {
-  const slug = generateProjectSlug(projectName);
-  // For sharing purposes, we can show the slug version
-  // but the actual link will still use the ID for reliability
-  return `${window.location.origin}/submit/${projectId} (${slug})`;
+export function generateShareableUrl(
+  _projectName: string,
+  projectId: string,
+  slug?: string | null,
+): string {
+  // Prefer the readable slug once the project has one; UUID links keep working.
+  return `${window.location.origin}/f/${slug || projectId}`;
 }

@@ -44,6 +44,12 @@ export type Database = {
         }
         Relationships: []
       }
+      lovely_people: {
+        Row: { Name: string; created_at: string; id: number }
+        Insert: { Name: string; created_at?: string; id?: number }
+        Update: { Name?: string; created_at?: string; id?: number }
+        Relationships: []
+      }
       fields: {
         Row: {
           background_color: string | null
@@ -60,6 +66,17 @@ export type Database = {
           font_italic: boolean | null
           font_size: number | null
           height: number
+          font_weight: number | null
+          letter_spacing: number | null
+          line_height: number | null
+          opacity: number | null
+          rotation: number | null
+          shadow_blur: number | null
+          shadow_color: string | null
+          shadow_enabled: boolean | null
+          text_align: string | null
+          updated_at: string
+          z_index: number | null
           id: string
           project_id: string
           shape: string | null
@@ -82,6 +99,17 @@ export type Database = {
           font_italic?: boolean | null
           font_size?: number | null
           height?: number
+          font_weight?: number | null
+          letter_spacing?: number | null
+          line_height?: number | null
+          opacity?: number | null
+          rotation?: number | null
+          shadow_blur?: number | null
+          shadow_color?: string | null
+          shadow_enabled?: boolean | null
+          text_align?: string | null
+          updated_at?: string
+          z_index?: number | null
           id?: string
           project_id: string
           shape?: string | null
@@ -104,6 +132,17 @@ export type Database = {
           font_italic?: boolean | null
           font_size?: number | null
           height?: number
+          font_weight?: number | null
+          letter_spacing?: number | null
+          line_height?: number | null
+          opacity?: number | null
+          rotation?: number | null
+          shadow_blur?: number | null
+          shadow_color?: string | null
+          shadow_enabled?: boolean | null
+          text_align?: string | null
+          updated_at?: string
+          z_index?: number | null
           id?: string
           project_id?: string
           shape?: string | null
@@ -250,13 +289,17 @@ export type Database = {
           photo_required: boolean
           project_mode: string
           project_name: string
+          slug: string | null
           status: string
           template_image_url: string | null
+          updated_at: string
           user_id: string
         }
         Insert: {
           auto_close_at?: string | null
           created_at?: string
+          email_notifications_enabled?: boolean
+          email_sender_name?: string | null
           form_description?: string | null
           form_header_image_url?: string | null
           form_title?: string | null
@@ -299,8 +342,13 @@ export type Database = {
           participant_name: string
           photo_url: string | null
           project_id: string
+          email_attempts: number
+          email_status: string
+          idempotency_key: string | null
+          respondent_email: string | null
           role: string | null
           serial_code: string | null
+          updated_at: string
         }
         Insert: {
           created_at?: string
@@ -415,6 +463,29 @@ export type Database = {
       project_submission_count: {
         Args: { _project_id: string }
         Returns: number
+      }
+      get_my_projects: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string; project_name: string; slug: string; project_mode: string
+          status: string; template_image_url: string; created_at: string
+          updated_at: string; submission_count: number; emails_sent: number
+          max_submissions: number; auto_close_at: string
+        }[]
+      }
+      get_public_project_page: { Args: { _identifier: string }; Returns: Json }
+      save_template_fields: { Args: { _project_id: string; _fields: Json }; Returns: number }
+      save_form_definition: {
+        Args: { _project_id: string; _settings: Json; _questions: Json }
+        Returns: number
+      }
+      submit_response: {
+        Args: {
+          _identifier: string; _participant_name: string; _answers: Json
+          _respondent_email?: string; _photo_url?: string
+          _generated_card_url?: string; _idempotency_key?: string
+        }
+        Returns: Json
       }
       has_role: {
         Args: {

@@ -48,20 +48,21 @@ const FEATURES = [
   },
 ];
 
+// Product facts only — no invented usage numbers.
 const STATS = [
-  { value: '2.4k+', label: 'Cards generated' },
-  { value: '180', label: 'Projects shipped' },
-  { value: '30s', label: 'Average per card' },
-  { value: '100%', label: 'Layout consistency' },
+  { value: '1 link', label: 'Collects everyone' },
+  { value: '3 modes', label: 'Card, form, or both' },
+  { value: '8 types', label: 'Question formats' },
+  { value: '100 free', label: 'Cards to start' },
 ];
 
-const CONTRIBUTORS = [
-  { rank: 1, name: 'Salim Ullah', count: 2450 },
-  { rank: 2, name: 'Yasmin Akhter', count: 1980 },
-  { rank: 3, name: 'Moin Ul Haque', count: 1650 },
-  { rank: 4, name: 'MD Shahadat', count: 1420 },
-  { rank: 5, name: 'Get Together', count: 1280 },
-  { rank: 6, name: 'Fahim Ahmed', count: 1150 },
+const USE_CASES = [
+  { rank: 1, name: 'University clubs', count: 'ID cards' },
+  { rank: 2, name: 'Esports tournaments', count: 'Player passes' },
+  { rank: 3, name: 'Conferences & summits', count: 'Delegate badges' },
+  { rank: 4, name: 'Workshops & courses', count: 'Certificates' },
+  { rank: 5, name: 'NGOs & communities', count: 'Member cards' },
+  { rank: 6, name: 'Events & meetups', count: 'Entry passes' },
 ];
 
 const ORGANIZER_STEPS = [
@@ -189,8 +190,8 @@ export default function Index() {
                 ))}
               </div>
               <p className="text-sm text-foreground/50">
-                <span className="font-medium text-foreground">2,000+ organisers</span> shipping cards
-                with Cardlify
+                <span className="font-medium text-foreground">Design once.</span> Everyone gets
+                their own finished card.
               </p>
             </div>
           </Reveal>
@@ -333,15 +334,15 @@ export default function Index() {
       <section className="mx-auto max-w-[1400px] px-5 py-20 sm:px-6 lg:py-28">
         <Reveal className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <Eyebrow>Leaderboard</Eyebrow>
+            <Eyebrow>Use cases</Eyebrow>
             <h2 className="display-lg mt-4">
-              The people
+              One template,
               <br />
-              making <span className="serif text-[1.05em]">cards</span>.
+              every <span className="serif text-[1.05em]">batch</span>.
             </h2>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-foreground/55">
-              Organisers with the highest generation volume this season. A little friendly
-              competition is a good thing.
+              Clubs, tournaments, conferences and classrooms — anywhere the same design
+              needs a hundred different names on it.
             </p>
             <Link
               to="/lovelypeoples"
@@ -352,7 +353,7 @@ export default function Index() {
           </div>
 
           <div className="rounded-[1.75rem] border border-foreground/10 bg-white/60 p-2 sm:p-4">
-            {CONTRIBUTORS.map((person, i) => (
+            {USE_CASES.map((person, i) => (
               <div
                 key={person.name}
                 className="group flex items-center justify-between gap-4 border-b border-foreground/10 px-4 py-5 last:border-0"
@@ -376,7 +377,7 @@ export default function Index() {
                 </div>
                 <div className="flex items-baseline gap-2">
                   <span className="font-display text-base tabular-nums sm:text-lg">
-                    {person.count.toLocaleString()}
+                    {person.count}
                   </span>
                   <span className="mono-label text-[9px] text-foreground/35">cards</span>
                 </div>

@@ -218,7 +218,7 @@ Deno.serve(async (request) => {
 
   const { data: submission, error: submissionError } = await supabase
     .from('submissions')
-    .select('id, project_id, participant_name, serial_code, email_sent_at, field_values, created_at')
+    .select('id, project_id, participant_name, serial_code, email_sent_at, email_status, respondent_email, field_values, created_at')
     .eq('id', submissionId)
     .maybeSingle();
 
@@ -227,7 +227,18 @@ Deno.serve(async (request) => {
     return json({ error: 'Could not read the submission' }, 500);
   }
   if (!submission) return json({ error: 'Submission not found' }, 404);
-  if (submission.email_sent_at) return json({ skipped: 'already-sent' });
+  if (submission.email_sent_at || submission.email_status === 'sent') {
+    return json({ skipped: 'already-sent' });
+  }
+
+  // Atomic claim: exactly one caller sends, even under parallel retries.
+  // (Falls back to the checks below until the hardening migration is applied.)
+  const { data: claim, error: claimError } = await supabase.rpc('claim_submission_email', {
+    _submission_id: submission.id,
+  });
+  if (!claimError && claim && typeof claim === 'object' && 'skipped' in claim) {
+    return json({ skipped: String((claim as { skipped: unknown }).skipped) });
+  }
 
   const { data: project, error: projectError } = await supabase
     .from('projects')
@@ -263,7 +274,10 @@ Deno.serve(async (request) => {
     if ((count ?? 0) > FREE_EMAIL_LIMIT) return json({ skipped: 'free-limit-reached' });
   }
 
-  const recipient = findRecipient(submission.field_values);
+  const recipient =
+    (typeof submission.respondent_email === 'string' && EMAIL_PATTERN.test(submission.respondent_email)
+      ? submission.respondent_email
+      : '') || findRecipient(submission.field_values);
   if (!recipient) return json({ skipped: 'no-recipient' });
 
   const projectTitle = (project.form_title || project.project_name || 'your form').trim();
@@ -314,12 +328,14 @@ Deno.serve(async (request) => {
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
     console.error('Resend rejected the message:', response.status, body);
+    await supabase.from('submissions')
+      .update({ email_status: 'failed' }).eq('id', submission.id);
     return json({ error: 'The email provider rejected the message' }, 502);
   }
 
   const { error: updateError } = await supabase
     .from('submissions')
-    .update({ serial_code: code, email_sent_at: new Date().toISOString() })
+    .update({ serial_code: code, email_sent_at: new Date().toISOString(), email_status: 'sent' })
     .eq('id', submission.id)
     .is('email_sent_at', null);
 

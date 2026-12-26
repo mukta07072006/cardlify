@@ -1,57 +1,85 @@
-import { Toaster } from "@/components/ui/toaster";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { AuthProvider } from "@/lib/auth";
-import Index from "./pages/Index";
-import Auth from "./pages/Auth";
-import Dashboard from "./pages/Dashboard";
-import Admin from "./pages/Admin";
-import Profile from "./pages/Profile";
-import NewProject from "./pages/NewProject";
-import TemplateEditor from "./pages/TemplateEditor";
-import ProjectDetails from "./pages/ProjectDetails";
-import SubmissionForm from "./pages/SubmissionForm";
-import FormBuilder from "./pages/FormBuilder";
-import NotFound from "./pages/NotFound";
-import Pricing from "./pages/Pricing";
-import EliteAdmin from "./pages/EliteAdmin";
-import Templates from "./pages/Templates";
-import LovelyPeoples from "./pages/lovelyPeople";
-import ProjectViewer from "./pages/ProjectViewer";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import { AuthProvider, useAuth } from "@/lib/auth";
 
-const queryClient = new QueryClient();
+// Route-level code splitting: the editor, admin and PDF export no longer ship
+// in the first load for landing-page and public-form visitors.
+const Index = lazy(() => import("./pages/Index"));
+const Auth = lazy(() => import("./pages/Auth"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Admin = lazy(() => import("./pages/Admin"));
+const Profile = lazy(() => import("./pages/Profile"));
+const NewProject = lazy(() => import("./pages/NewProject"));
+const TemplateEditor = lazy(() => import("./pages/TemplateEditor"));
+const ProjectDetails = lazy(() => import("./pages/ProjectDetails"));
+const SubmissionForm = lazy(() => import("./pages/SubmissionForm"));
+const FormBuilder = lazy(() => import("./pages/FormBuilder"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const Pricing = lazy(() => import("./pages/Pricing"));
+const EliteAdmin = lazy(() => import("./pages/EliteAdmin"));
+const Templates = lazy(() => import("./pages/Templates"));
+const LovelyPeoples = lazy(() => import("./pages/lovelyPeople"));
+const ProjectViewer = lazy(() => import("./pages/ProjectViewer"));
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
+});
+
+function PageFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background">
+      <Loader2 className="h-7 w-7 animate-spin text-foreground/40" />
+    </div>
+  );
+}
+
+/** Signed-in area guard; remembers where the user was headed. */
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+  if (loading) return <PageFallback />;
+  if (!user) {
+    return <Navigate to="/auth" replace state={{ from: location.pathname }} />;
+  }
+  return <>{children}</>;
+}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <TooltipProvider>
-        <Toaster />
         <Sonner />
         <div className="pixel-grid-bg">
           <BrowserRouter>
-            <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/admin" element={<Admin />} />
-            <Route path="/admin/elite" element={<EliteAdmin />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/project/new" element={<NewProject />} />
-            <Route path="/project/:projectId" element={<ProjectDetails />} />
-            <Route path="/project/:projectId/editor" element={<TemplateEditor />} />
-            <Route path="/project/:projectId/forms" element={<FormBuilder />} />
-            <Route path="/project/:projectId/viewer" element={<ProjectViewer />} />
-            <Route path="/submit/:projectId" element={<SubmissionForm />} />
-            <Route path="/pricing" element={<Pricing />} />
-            <Route path="/templates" element={<Templates />} />
-            <Route path="/lovelypeoples" element={<LovelyPeoples/>}/>
-            
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
+            <Suspense fallback={<PageFallback />}>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/auth" element={<Auth />} />
+                <Route path="/pricing" element={<Pricing />} />
+                <Route path="/templates" element={<Templates />} />
+                <Route path="/lovelypeoples" element={<LovelyPeoples />} />
+                {/* Public participant page: slug or legacy UUID */}
+                <Route path="/submit/:projectId" element={<SubmissionForm />} />
+                <Route path="/f/:projectId" element={<SubmissionForm />} />
+
+                <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+                <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
+                <Route path="/admin/elite" element={<RequireAuth><EliteAdmin /></RequireAuth>} />
+                <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
+                <Route path="/project/new" element={<RequireAuth><NewProject /></RequireAuth>} />
+                <Route path="/project/:projectId" element={<RequireAuth><ProjectDetails /></RequireAuth>} />
+                <Route path="/project/:projectId/editor" element={<RequireAuth><TemplateEditor /></RequireAuth>} />
+                <Route path="/project/:projectId/forms" element={<RequireAuth><FormBuilder /></RequireAuth>} />
+                <Route path="/project/:projectId/viewer" element={<RequireAuth><ProjectViewer /></RequireAuth>} />
+
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </BrowserRouter>
         </div>
       </TooltipProvider>
     </AuthProvider>

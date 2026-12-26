@@ -27,7 +27,7 @@ interface ProfileData {
 }
 
 export default function Profile() {
-  const { user, authLoading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { isElite, eliteExpiryDate, loading: roleLoading } = useUserRole();
   const navigate = useNavigate();
 

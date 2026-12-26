@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
+import ProjectTabs from '@/components/ProjectTabs';
+import { buildCsv } from '@/lib/csv';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Eyebrow, Wordmark } from '@/components/studio';
@@ -89,7 +91,7 @@ const LEGACY_EXPORT_COLUMNS = ['id', 'project_id', 'field_values', 'participant_
 
 // Every column a submission can contribute: its own scalar columns plus each key
 // held inside field_values (form answers are stored there, keyed by question label).
-const collectExportColumns = (subs: any[]) => {
+const collectExportColumns = (subs: Record<string, unknown>[]) => {
   const columns: string[] = [];
   const push = (key: string) => {
     if (LEGACY_EXPORT_COLUMNS.includes(key) || columns.includes(key)) return;
@@ -347,18 +349,14 @@ export default function ProjectDetails() {
 
       const allHeaders = columns?.length ? columns : collectExportColumns(fullSubmissions);
 
-      const csvRows = [];
-      csvRows.push(allHeaders.join(','));
-      fullSubmissions.forEach(sub => {
-        const row = allHeaders.map(header => {
-          const value = header === 'field_values' ? null : sub[header] ?? sub.field_values?.[header];
-          if (value === undefined || value === null) return '""';
-          return `"${String(value).replace(/"/g, '""')}"`;
-        });
-        csvRows.push(row.join(','));
-      });
-
-      const csvContent = csvRows.join('\n');
+      const csvContent = buildCsv(
+        allHeaders.map((header) => exportColumnLabel(header)),
+        fullSubmissions.map((sub) =>
+          allHeaders.map((header) =>
+            header === 'field_values' ? null : sub[header] ?? sub.field_values?.[header],
+          ),
+        ),
+      );
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.body.appendChild(document.createElement('a'));
@@ -517,6 +515,9 @@ export default function ProjectDetails() {
       </header>
 
       <main className="mx-auto max-w-[1400px] space-y-6 px-5 pt-10 sm:px-6 lg:pt-14">
+        {projectId && (
+          <ProjectTabs projectId={projectId} active="overview" mode={project?.project_mode} />
+        )}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <Eyebrow>Project overview</Eyebrow>
