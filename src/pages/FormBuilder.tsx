@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams, Link } from 'react-router-dom';
+import AppShell from '@/components/AppShell';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
 import ProjectTabs from '@/components/ProjectTabs';
@@ -7,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Eyebrow, Wordmark } from '@/components/studio';
+import { Eyebrow } from '@/components/studio';
 import { RichText } from '@/components/RichText';
 import { fromDateTimeLocal, toDateTimeLocal } from '@/lib/formWindow';
 import { useUserRole } from '@/hooks/useUserRole';
@@ -572,8 +573,8 @@ export default function FormBuilder() {
     (limitValue !== null && Number.isFinite(limitValue) && submissionCount >= limitValue);
 
   return (
-    <div className="min-h-screen bg-background pb-24">
-      <header className="sticky top-0 z-50 border-b border-foreground/10 bg-background/80 backdrop-blur-xl">
+    <AppShell>
+      <header className="sticky top-16 z-40 border-b border-foreground/10 bg-background/80 backdrop-blur-xl lg:top-0">
         <div className="mx-auto flex h-[76px] max-w-[1100px] items-center justify-between gap-4 px-5 sm:px-6">
           <div className="flex min-w-0 items-center gap-4">
             <Button
@@ -584,10 +585,6 @@ export default function FormBuilder() {
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
-            <Link to="/" className="hidden sm:block">
-              <Wordmark className="text-[1.1rem]" />
-            </Link>
-            <span className="hidden h-5 w-px bg-foreground/15 sm:block" />
             <h1 className="truncate text-sm font-medium">{project.project_name}</h1>
           </div>
 
@@ -1025,6 +1022,6 @@ export default function FormBuilder() {
         </div>
       </main>
 
-    </div>
+    </AppShell>
   );
 }

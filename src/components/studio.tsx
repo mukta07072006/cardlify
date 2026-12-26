@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils";
 
 export function Wordmark({ className, subtle = false }: { className?: string; subtle?: boolean }) {
   return (
-    <span className={cn("inline-flex items-baseline gap-1.5 font-display text-[1.35rem] font-semibold tracking-[-0.05em]", className)}>
-      <span className={subtle ? "text-foreground" : "text-foreground"}>cardlify</span>
+    <span className={cn("inline-flex items-baseline gap-1.5 font-display text-[1.35rem] font-semibold tracking-[-0.05em] text-foreground", subtle && "opacity-70", className)}>
+      <span>cardlify</span>
       <span className="h-2 w-2 translate-y-[-1px] rounded-full bg-lime ring-1 ring-foreground/20" />
-      <span className="mono-label mb-1 text-[9px] text-foreground/40">®</span>
+      <span className="mono-label mb-1 text-[9px] opacity-40">®</span>
     </span>
   );
 }

@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { supabase } from '@/integrations/supabase/client';
+import { CARD_FONTS as PREMIUM_FONTS, loadCardFonts } from '@/lib/cardFonts';
+import { clamp, normalizeGeometry } from '@/lib/cardGeometry';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -78,38 +80,6 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 
-// Premium Font Library
-const PREMIUM_FONTS = [
-  { name: 'Inter', category: 'Sans-serif', weights: [300, 400, 500, 600, 700, 800] },
-  { name: 'Roboto', category: 'Sans-serif', weights: [300, 400, 500, 700, 900] },
-  { name: 'Open Sans', category: 'Sans-serif', weights: [300, 400, 600, 700, 800] },
-  { name: 'Montserrat', category: 'Sans-serif', weights: [300, 400, 500, 600, 700, 800, 900] },
-  { name: 'Poppins', category: 'Sans-serif', weights: [300, 400, 500, 600, 700, 800] },
-  { name: 'Lato', category: 'Sans-serif', weights: [300, 400, 700, 900] },
-  { name: 'Raleway', category: 'Sans-serif', weights: [300, 400, 500, 600, 700, 800] },
-  { name: 'Nunito', category: 'Sans-serif', weights: [300, 400, 600, 700, 800] },
-  { name: 'Playfair Display', category: 'Serif', weights: [400, 500, 600, 700, 800, 900] },
-  { name: 'Merriweather', category: 'Serif', weights: [300, 400, 700, 900] },
-  { name: 'Lora', category: 'Serif', weights: [400, 500, 600, 700] },
-  { name: 'PT Serif', category: 'Serif', weights: [400, 700] },
-  { name: 'Crimson Text', category: 'Serif', weights: [400, 600, 700] },
-  { name: 'Bebas Neue', category: 'Display', weights: [400] },
-  { name: 'Oswald', category: 'Display', weights: [300, 400, 500, 600, 700] },
-  { name: 'Righteous', category: 'Display', weights: [400] },
-  { name: 'Pacifico', category: 'Handwriting', weights: [400] },
-  { name: 'Dancing Script', category: 'Handwriting', weights: [400, 500, 600, 700] },
-  { name: 'Caveat', category: 'Handwriting', weights: [400, 500, 600, 700] },
-  { name: 'Roboto Mono', category: 'Monospace', weights: [300, 400, 500, 600, 700] },
-  { name: 'Fira Code', category: 'Monospace', weights: [300, 400, 500, 600, 700] },
-  { name: 'JetBrains Mono', category: 'Monospace', weights: [300, 400, 500, 600, 700, 800] },
-  // Bangla Fonts
-  { name: 'Noto Sans Bengali', category: 'Bangla', weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
-  { name: 'Noto Serif Bengali', category: 'Bangla', weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
-  { name: 'Hind Siliguri', category: 'Bangla', weights: [300, 400, 500, 600, 700] },
-  { name: 'Baloo Da 2', category: 'Bangla', weights: [400, 500, 600, 700, 800] },
-  { name: 'Mina', category: 'Bangla', weights: [400, 700] },
-  { name: 'Tiro Bangla', category: 'Bangla', weights: [400] },
-];
 
 interface Field {
   id: string;
@@ -326,56 +296,7 @@ export default function TemplateEditor() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Load Google Fonts
-  useEffect(() => {
-    const loadFonts = async () => {
-      try {
-        const fontFamilies = PREMIUM_FONTS.map(font => {
-          const weights = font.weights.join(';');
-          return `${font.name.replace(' ', '+')}:wght@${weights}`;
-        }).join('&family=');
-        
-        const link = document.createElement('link');
-        link.href = `https://fonts.googleapis.com/css2?family=${fontFamilies}&display=swap`;
-        link.rel = 'stylesheet';
-        document.head.appendChild(link);
-
-        await document.fonts.ready;
-        
-        let allFontsLoaded = false;
-        let attempts = 0;
-        const maxAttempts = 20;
-        
-        while (!allFontsLoaded && attempts < maxAttempts) {
-          allFontsLoaded = true;
-          
-          for (const font of PREMIUM_FONTS) {
-            for (const weight of font.weights) {
-              const fontDescriptor = `${weight} 16px "${font.name}"`;
-              if (!document.fonts.check(fontDescriptor)) {
-                allFontsLoaded = false;
-                break;
-              }
-            }
-            if (!allFontsLoaded) break;
-          }
-          
-          if (!allFontsLoaded) {
-            await new Promise(resolve => setTimeout(resolve, 200));
-            attempts++;
-          }
-        }
-        
-        console.log(`Editor: All ${PREMIUM_FONTS.length} fonts loaded after ${attempts} attempts`);
-      } catch (error) {
-        console.error('Error loading fonts in editor:', error);
-      }
-    };
-
-    loadFonts();
-  }, []);
-
-  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+  useEffect(() => { void loadCardFonts(); }, []);
 
   const snapValue = (value: number) => {
     if (!snapToGrid) return value;
@@ -383,11 +304,7 @@ export default function TemplateEditor() {
   };
 
   const normalizeField = useCallback((field: Field): Field => {
-    const width = clamp(Number.isFinite(field.width) ? field.width : 20, 1, 100);
-    const height = clamp(Number.isFinite(field.height) ? field.height : 5, 1, 100);
-    const x_position = clamp(Number.isFinite(field.x_position) ? field.x_position : 0, 0, 100 - width);
-    const y_position = clamp(Number.isFinite(field.y_position) ? field.y_position : 0, 0, 100 - height);
-    const font_size = clamp(Number.isFinite(field.font_size) && field.font_size > 0 ? field.font_size : 16, 8, 120);
+    const { width, height, x_position, y_position, font_size } = normalizeGeometry(field);
 
     return {
       ...field,

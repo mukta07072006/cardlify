@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import AppShell from '@/components/AppShell';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
@@ -6,9 +7,8 @@ import ProjectTabs from '@/components/ProjectTabs';
 import { buildCsv } from '@/lib/csv';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Eyebrow, Wordmark } from '@/components/studio';
+import { Eyebrow } from '@/components/studio';
 import { toast } from 'sonner';
-import { generateProjectSlug } from '@/lib/urlUtils';
 import { useUserRole } from '@/hooks/useUserRole';
 import { formatCloseMoment } from '@/lib/formWindow';
 import { 
@@ -114,7 +114,20 @@ interface SubmissionSummary {
   participant_name: string;
   generated_card_url: string | null;
   created_at: string;
+  serial_code?: string | null;
+  email_status?: string | null;
+  email_sent_at?: string | null;
+  respondent_email?: string | null;
 }
+
+const EMAIL_STATUS_LABEL: Record<string, string> = {
+  sent: 'Email sent',
+  pending: 'Email pending',
+  failed: 'Email failed',
+  no_email: 'No email',
+  skipped_limit: 'Free limit',
+  disabled: 'Email off',
+};
 
 export default function ProjectDetails() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -126,7 +139,6 @@ export default function ProjectDetails() {
   const [submissions, setSubmissions] = useState<SubmissionSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [formLink, setFormLink] = useState('');
-  const [friendlyLink, setFriendlyLink] = useState('');
   const [exportOpen, setExportOpen] = useState(false);
   const [exportColumns, setExportColumns] = useState<string[]>([]);
   const [selectedExportColumns, setSelectedExportColumns] = useState<string[]>([]);
@@ -135,6 +147,7 @@ export default function ProjectDetails() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviting, setInviting] = useState(false);
   const [removingViewerId, setRemovingViewerId] = useState<string | null>(null);
+  const [resendingId, setResendingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) {
@@ -154,22 +167,28 @@ export default function ProjectDetails() {
 
       if (projectError) throw projectError;
       setProject(projectData);
-      setFormLink(`${window.location.origin}/submit/${projectId}`);
-      
-      if (projectData.project_name) {
-        const slug = generateProjectSlug(projectData.project_name);
-        setFriendlyLink(`${window.location.origin}/submit/${projectId} (${slug})`);
-      }
+      const shareLink = `${window.location.origin}/f/${projectData.slug || projectId}`;
+      setFormLink(shareLink);
 
-      const { data: submissionsData, error: submissionsError } = await supabase
-        .from('submissions_summary')
-        .select('id, project_id, participant_name, created_at, generated_card_url')
+      // Full rows carry delivery status; fall back to the summary view on a
+      // database that has not applied the hardening migration yet.
+      const full = await supabase
+        .from('submissions')
+        .select('id, participant_name, created_at, generated_card_url, serial_code, email_status, email_sent_at, respondent_email')
         .eq('project_id', projectId)
-        .order('created_at', { ascending: false })
-        .returns<SubmissionSummary[]>();
-
-      if (submissionsError) throw submissionsError;
-      setSubmissions(submissionsData || []);
+        .order('created_at', { ascending: false });
+      if (!full.error) {
+        setSubmissions(full.data || []);
+      } else {
+        const { data: submissionsData, error: submissionsError } = await supabase
+          .from('submissions_summary')
+          .select('id, project_id, participant_name, created_at, generated_card_url')
+          .eq('project_id', projectId)
+          .order('created_at', { ascending: false })
+          .returns<SubmissionSummary[]>();
+        if (submissionsError) throw submissionsError;
+        setSubmissions(submissionsData || []);
+      }
 
       const { data: viewerRows, error: viewerError } = await supabase
         .from('project_viewers')
@@ -271,6 +290,40 @@ export default function ProjectDetails() {
     } catch (error) {
       console.error('Error updating status:', error);
       toast.error('Failed to update project status');
+    }
+  };
+
+  const resendEmail = async (sub: SubmissionSummary) => {
+    setResendingId(sub.id);
+    try {
+      // Re-arm the delivery state machine, then let the function claim it.
+      await supabase
+        .from('submissions')
+        .update({ email_status: 'pending', email_sent_at: null })
+        .eq('id', sub.id);
+      const { data, error } = await supabase.functions.invoke('send-submission-email', {
+        body: { submissionId: sub.id },
+      });
+      if (error) throw error;
+      if (data?.sent) {
+        toast.success(`Confirmation re-sent to ${sub.respondent_email || sub.participant_name}`);
+        setSubmissions((rows) =>
+          rows.map((row) => (row.id === sub.id ? { ...row, email_status: 'sent' } : row)),
+        );
+      } else {
+        toast.warning(
+          data?.skipped === 'free_limit_reached'
+            ? 'Free email limit reached for this project — Elite keeps sending.'
+            : data?.skipped === 'no-recipient' || data?.skipped === 'no_email'
+              ? 'No email address on this response.'
+              : 'Email was not sent. Check the form email settings.',
+        );
+      }
+    } catch (error) {
+      console.error('Error resending email:', error);
+      toast.error('Could not resend the confirmation email');
+    } finally {
+      setResendingId(null);
     }
   };
 
@@ -454,8 +507,8 @@ export default function ProjectDetails() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
-      <header className="sticky top-0 z-50 border-b border-foreground/10 bg-background/80 backdrop-blur-xl">
+    <AppShell>
+      <header className="sticky top-16 z-40 border-b border-foreground/10 bg-background/80 backdrop-blur-xl lg:top-0">
         <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-6">
           <div className="flex min-w-0 items-center gap-4">
             <Button
@@ -467,10 +520,6 @@ export default function ProjectDetails() {
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
-            <Link to="/" className="hidden shrink-0 sm:block">
-              <Wordmark className="text-[1.1rem]" />
-            </Link>
-            <span className="hidden h-5 w-px bg-foreground/15 sm:block" />
             <div className="min-w-0">
               <h1 className="truncate text-sm font-medium tracking-tight">{project?.project_name}</h1>
               <p className="mono-label mt-0.5 flex items-center gap-2 text-[9px] text-foreground/35">
@@ -857,13 +906,14 @@ export default function ProjectDetails() {
                   <TableHead className="mono-label text-[9px] text-foreground/35">Participant</TableHead>
                   <TableHead className="mono-label text-[9px] text-foreground/35">Submitted</TableHead>
                   <TableHead className="mono-label text-[9px] text-foreground/35">Card</TableHead>
+                  <TableHead className="mono-label text-[9px] text-foreground/35">Delivery</TableHead>
                   <TableHead className="mono-label text-right text-[9px] text-foreground/35">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {submissions.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="h-64 text-center">
+                    <TableCell colSpan={5} className="h-64 text-center">
                       <div className="flex flex-col items-center">
                         <div className="grid h-14 w-14 place-items-center rounded-2xl bg-secondary">
                           <Users className="h-6 w-6 text-foreground/25" />
@@ -895,8 +945,41 @@ export default function ProjectDetails() {
                             <Download className="mr-1.5 h-3.5 w-3.5" /> Download
                           </Button>
                         ) : (
-                          <span className="mono-label text-[9px] text-foreground/40">Form response</span>
+                          <span className="mono-label text-[9px] text-foreground/40">
+                            {project?.template_image_url ? 'On participant device' : 'Form response'}
+                          </span>
                         )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col items-start gap-1.5">
+                          <span
+                            className={`mono-label rounded-full px-2.5 py-1 text-[9px] ${
+                              sub.email_status === 'sent' || sub.email_sent_at
+                                ? 'bg-lime/50 text-foreground/70'
+                                : sub.email_status === 'failed'
+                                  ? 'bg-destructive/10 text-destructive'
+                                  : 'border border-foreground/15 text-foreground/45'
+                            }`}
+                          >
+                            {EMAIL_STATUS_LABEL[sub.email_status || (sub.email_sent_at ? 'sent' : 'disabled')] || sub.email_status}
+                          </span>
+                          {sub.serial_code && (
+                            <span className="font-mono text-[11px] text-foreground/40">{sub.serial_code}</span>
+                          )}
+                          {project?.email_notifications_enabled &&
+                            sub.email_status !== 'sent' &&
+                            !sub.email_sent_at && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 px-2 text-xs"
+                                disabled={resendingId === sub.id}
+                                onClick={() => resendEmail(sub)}
+                              >
+                                {resendingId === sub.id ? 'Sending…' : 'Resend email'}
+                              </Button>
+                            )}
+                        </div>
                       </TableCell>
                       <TableCell className="text-right">
                         <AlertDialog>
@@ -938,6 +1021,6 @@ export default function ProjectDetails() {
           </div>
         </div>
       </main>
-    </div>
+    </AppShell>
   );
 }
