@@ -1,6 +1,8 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import { CARD_FONTS as PREMIUM_FONTS, loadCardFonts } from '@/lib/cardFonts';
+import { normalizeGeometry } from '@/lib/cardGeometry';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -37,38 +39,6 @@ import {
   type ProjectMode,
 } from '@/lib/forms';
 
-// Premium Font Library - must match the editor
-const PREMIUM_FONTS = [
-  { name: 'Inter', category: 'Sans-serif', weights: [300, 400, 500, 600, 700, 800] },
-  { name: 'Roboto', category: 'Sans-serif', weights: [300, 400, 500, 700, 900] },
-  { name: 'Open Sans', category: 'Sans-serif', weights: [300, 400, 600, 700, 800] },
-  { name: 'Montserrat', category: 'Sans-serif', weights: [300, 400, 500, 600, 700, 800, 900] },
-  { name: 'Poppins', category: 'Sans-serif', weights: [300, 400, 500, 600, 700, 800] },
-  { name: 'Lato', category: 'Sans-serif', weights: [300, 400, 700, 900] },
-  { name: 'Raleway', category: 'Sans-serif', weights: [300, 400, 500, 600, 700, 800] },
-  { name: 'Nunito', category: 'Sans-serif', weights: [300, 400, 600, 700, 800] },
-  { name: 'Playfair Display', category: 'Serif', weights: [400, 500, 600, 700, 800, 900] },
-  { name: 'Merriweather', category: 'Serif', weights: [300, 400, 700, 900] },
-  { name: 'Lora', category: 'Serif', weights: [400, 500, 600, 700] },
-  { name: 'PT Serif', category: 'Serif', weights: [400, 700] },
-  { name: 'Crimson Text', category: 'Serif', weights: [400, 600, 700] },
-  { name: 'Bebas Neue', category: 'Display', weights: [400] },
-  { name: 'Oswald', category: 'Display', weights: [300, 400, 500, 600, 700] },
-  { name: 'Righteous', category: 'Display', weights: [400] },
-  { name: 'Pacifico', category: 'Handwriting', weights: [400] },
-  { name: 'Dancing Script', category: 'Handwriting', weights: [400, 500, 600, 700] },
-  { name: 'Caveat', category: 'Handwriting', weights: [400, 500, 600, 700] },
-  { name: 'Roboto Mono', category: 'Monospace', weights: [300, 400, 500, 600, 700] },
-  { name: 'Fira Code', category: 'Monospace', weights: [300, 400, 500, 600, 700] },
-  { name: 'JetBrains Mono', category: 'Monospace', weights: [300, 400, 500, 600, 700, 800] },
-  // Bangla Fonts
-  { name: 'Noto Sans Bengali', category: 'Bangla', weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
-  { name: 'Noto Serif Bengali', category: 'Bangla', weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
-  { name: 'Hind Siliguri', category: 'Bangla', weights: [300, 400, 500, 600, 700] },
-  { name: 'Baloo Da 2', category: 'Bangla', weights: [400, 500, 600, 700, 800] },
-  { name: 'Mina', category: 'Bangla', weights: [400, 700] },
-  { name: 'Tiro Bangla', category: 'Bangla', weights: [400] },
-];
 
 interface Field {
   id: string;
@@ -153,95 +123,16 @@ export default function SubmissionForm() {
   // A project delivers a card when it has artwork and is not form-only
   const needsCard = projectMode !== 'form' && Boolean(project?.template_image_url);
 
-  // Load Google Fonts with canvas preloading
   useEffect(() => {
-    const loadFonts = async () => {
-      try {
-        // Build Google Fonts URL
-        const fontFamilies = PREMIUM_FONTS.map(font => {
-          const weights = font.weights.join(';');
-          return `${font.name.replace(' ', '+')}:wght@${weights}`;
-        }).join('&family=');
-        
-        const link = document.createElement('link');
-        link.href = `https://fonts.googleapis.com/css2?family=${fontFamilies}&display=swap`;
-        link.rel = 'stylesheet';
-        document.head.appendChild(link);
-
-        // Wait for fonts to load in DOM
-        await document.fonts.ready;
-        console.log('Document fonts ready');
-        
-        // Check each font individually to ensure it's available
-        let allFontsLoaded = false;
-        let attempts = 0;
-        const maxAttempts = 20; // Max 4 seconds
-        
-        while (!allFontsLoaded && attempts < maxAttempts) {
-          allFontsLoaded = true;
-          
-          for (const font of PREMIUM_FONTS) {
-            for (const weight of font.weights) {
-              const fontDescriptor = `${weight} 16px "${font.name}"`;
-              if (!document.fonts.check(fontDescriptor)) {
-                allFontsLoaded = false;
-                console.log(`Waiting for font: ${fontDescriptor}`);
-                break;
-              }
-            }
-            if (!allFontsLoaded) break;
-          }
-          
-          if (!allFontsLoaded) {
-            await new Promise(resolve => setTimeout(resolve, 200));
-            attempts++;
-          }
-        }
-        
-        console.log(`All fonts loaded after ${attempts} attempts`);
-
-        // Preload fonts for canvas by rendering them in a hidden canvas
-        const preloadCanvas = document.createElement('canvas');
-        const preloadCtx = preloadCanvas.getContext('2d');
-        
-        if (preloadCtx) {
-          // Render each font to ensure it's loaded for canvas
-          PREMIUM_FONTS.forEach(font => {
-            font.weights.forEach(weight => {
-              const fontString = `${weight} 16px "${font.name}", sans-serif`;
-              preloadCtx.font = fontString;
-              // Use both Latin and Bangla characters for preloading
-              preloadCtx.fillText('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 0, 0);
-              // Bangla test characters (if it's a Bangla font, this triggers loading)
-              preloadCtx.fillText('আমি বাংলা গান গাই', 0, 0);
-            });
-          });
-        }
-
-        // Final wait to ensure canvas has cached the fonts
-        await new Promise(resolve => setTimeout(resolve, 300));
-        
-        console.log('All fonts loaded and ready for canvas rendering');
-        setFontsLoaded(true);
-      } catch (error) {
-        console.error('Error loading fonts:', error);
-        // Still set as loaded after timeout to prevent infinite blocking
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        setFontsLoaded(true);
-      }
-    };
-
-    loadFonts();
+    let cancelled = false;
+    loadCardFonts({ preloadCanvas: true }).then(() => {
+      if (!cancelled) setFontsLoaded(true);
+    });
+    return () => { cancelled = true; };
   }, []);
 
-  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-
   const normalizeField = (f: Omit<Partial<Field>, 'field_type' | 'shape' | 'text_align'> & { field_type?: string; shape?: string | null; text_align?: string | null; width: number; height: number; x_position: number; y_position: number }): Field => {
-    const width = clamp(Number.isFinite(f.width) ? f.width : 20, 1, 100);
-    const height = clamp(Number.isFinite(f.height) ? f.height : 5, 1, 100);
-    const x_position = clamp(Number.isFinite(f.x_position) ? f.x_position : 0, 0, 100 - width);
-    const y_position = clamp(Number.isFinite(f.y_position) ? f.y_position : 0, 0, 100 - height);
-    const font_size = clamp(Number.isFinite(f.font_size) && f.font_size > 0 ? f.font_size : 16, 8, 120);
+    const { width, height, x_position, y_position, font_size } = normalizeGeometry(f);
 
     return {
       ...f,

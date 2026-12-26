@@ -79,3 +79,36 @@ describe("urls", () => {
     expect(extractProjectId("my-event-abc123")).toBeNull();
   });
 });
+
+import { clamp, isLegacyGeometry, legacyToPercent, normalizeGeometry, snap } from "@/lib/cardGeometry";
+import { CARD_FONTS, googleFontsHref } from "@/lib/cardFonts";
+
+describe("card geometry", () => {
+  it("clamps fields fully inside the card", () => {
+    const g = normalizeGeometry({ x_position: 95, y_position: -5, width: 30, height: 10, font_size: 0 });
+    expect(g.x_position).toBe(70);
+    expect(g.y_position).toBe(0);
+    expect(g.font_size).toBe(16);
+  });
+  it("converts legacy pixel geometry", () => {
+    expect(isLegacyGeometry({ x_position: 400 })).toBe(true);
+    const g = legacyToPercent({ x_position: 400, y_position: 300, width: 160, height: 60 });
+    expect(g.x_position).toBe(50);
+    expect(g.y_position).toBe(50);
+    expect(g.width).toBe(20);
+  });
+  it("snaps only when enabled", () => {
+    expect(snap(13, 5, true)).toBe(15);
+    expect(snap(13, 5, false)).toBe(13);
+    expect(clamp(5, 0, 3)).toBe(3);
+  });
+});
+
+describe("card fonts", () => {
+  it("has one shared library incl. Bangla, with a valid Google Fonts URL", () => {
+    expect(CARD_FONTS.some((f) => f.category === "Bangla")).toBe(true);
+    const href = googleFontsHref();
+    expect(href).toContain("family=Inter:wght@300;400;500;600;700;800");
+    expect(href).toContain("Noto+Sans+Bengali");
+  });
+});

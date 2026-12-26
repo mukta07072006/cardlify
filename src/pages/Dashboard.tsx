@@ -4,7 +4,7 @@ import { useAuth } from '@/lib/auth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Wordmark } from '@/components/studio';
+import AppShell from '@/components/AppShell';
 import { toast } from 'sonner';
 import {
   Plus,
@@ -13,7 +13,6 @@ import {
   Loader2,
   Calendar,
   Crown,
-  Shield,
   LayoutGrid,
   ArrowUpRight,
   FolderOpen,
@@ -43,8 +42,8 @@ interface Project {
 }
 
 export default function Dashboard() {
-  const { user, loading: authLoading, signOut } = useAuth();
-  const { isAdmin, isElite, loading: roleLoading } = useUserRole();
+  const { user, loading: authLoading } = useAuth();
+  const { isElite, loading: roleLoading } = useUserRole();
   const navigate = useNavigate();
   const [projects, setProjects] = useState<Project[]>([]);
   const [query, setQuery] = useState('');
@@ -116,39 +115,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
-      <header className="sticky top-0 z-50 border-b border-foreground/10 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between px-5 sm:px-6">
-          <Link to="/" aria-label="Cardlify home">
-            <Wordmark />
-          </Link>
-
-          <div className="flex items-center gap-1 sm:gap-2">
-            <Button variant="ghost" size="sm" onClick={() => navigate('/')} className="hidden sm:inline-flex">
-              Studio
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => navigate('/profile')}>
-              Profile
-            </Button>
-            {isAdmin && (
-              <Button variant="ghost" size="sm" onClick={() => navigate('/admin')}>
-                <Shield className="h-3.5 w-3.5 sm:mr-1.5" />
-                <span className="hidden sm:inline">Admin</span>
-              </Button>
-            )}
-            {!isElite && (
-              <Button variant="outline" size="sm" onClick={() => navigate('/pricing')}>
-                <Crown className="h-3.5 w-3.5 sm:mr-1.5" />
-                <span className="hidden sm:inline">Upgrade</span>
-              </Button>
-            )}
-            <Button variant="ghost" size="sm" onClick={signOut} className="text-foreground/50">
-              Sign out
-            </Button>
-          </div>
-        </div>
-      </header>
-
+    <AppShell>
       <main className="mx-auto max-w-[1400px] px-5 pt-12 sm:px-6 lg:pt-16">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
@@ -377,6 +344,6 @@ export default function Dashboard() {
           )}
         </div>
       </main>
-    </div>
+    </AppShell>
   );
 }
