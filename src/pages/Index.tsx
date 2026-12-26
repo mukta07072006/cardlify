@@ -43,7 +43,7 @@ const FEATURES = [
   {
     icon: Printer,
     title: 'Export like a studio',
-    body: 'Download cards one by one, or pull every answer and card URL into a CSV or PDF report. Hand your printer the results and you are done.',
+    body: 'Every participant downloads their own finished card instantly — photos and cards are made on their device and never stored. You pull every answer, serial code and delivery status into a CSV or PDF report.',
     tag: 'Output',
   },
 ];
@@ -71,7 +71,7 @@ const ORGANIZER_STEPS = [
   { title: 'Or build a form', body: 'Add questions in the form builder — short answer, paragraph, email, number, date, dropdown, multiple choice or checkboxes — and mark the required ones. Your edits are kept as a draft as you type.' },
   { title: 'Share one link', body: 'Copy the submission link into WhatsApp, email or Slack. Participants never need an account, whether they are filling a form or picking up a card.' },
   { title: 'Watch it land', body: 'Cards are composed in the browser the moment they arrive, and answers drop straight into your submission log with a Form response for each one.' },
-  { title: 'Export and close', body: 'Download individual cards, a CSV of every answer, or a PDF report for the archive.' },
+  { title: 'Export and close', body: 'Participants keep their own cards; you export a CSV of every answer or a PDF report for the archive.' },
 ];
 
 const PARTICIPANT_STEPS = [
@@ -84,12 +84,12 @@ const FAQS = [
   { q: 'Do participants need to create an account?', a: 'No. Participants can submit a form or generate their card using the shared link without creating any account.' },
   { q: 'Can I collect form answers without making cards?', a: 'Yes. When you create a project you choose card, form, or both. Form-only projects skip the artwork entirely and just collect answers.' },
   { q: 'What question types can I add?', a: 'Short answer, paragraph, email, number, date, dropdown, multiple choice and checkboxes — each with an optional placeholder, help text and a required toggle. You can reorder questions any time before responses arrive.' },
-  { q: 'How do I get the answers out?', a: 'Open the project and export every response to CSV or PDF. Answers are stored with the submission, along with the participant name and the card URL when a card was generated.' },
+  { q: 'How do I get the answers out?', a: 'Open the project and export every response to CSV or PDF. Answers, serial codes and email delivery status are stored with the submission. Participant photos and generated cards are made on their device and are never uploaded or stored.' },
   { q: 'What file formats are supported for templates?', a: 'You can upload templates in JPG or PNG format. We recommend high-resolution images for best print quality.' },
   { q: 'Can I generate cards for a large group?', a: 'Yes! You can generate hundreds or even thousands of personalised cards in one project using a single link.' },
   { q: 'Can I edit the design after submissions start?', a: 'You can edit the layout before submissions begin. Once data starts coming in, the layout is locked to ensure consistency across all cards.' },
   { q: 'What photo size should participants upload?', a: 'Participants can upload JPG or PNG photos up to 5MB. Our system automatically handles resizing and cropping to fit your design.' },
-  { q: 'Can I download all cards at once?', a: 'Bulk ZIP download is in progress. For now you can download each card individually from your dashboard.' },
+  { q: 'Where are participant photos and cards stored?', a: 'Nowhere. The card is generated in the participant\'s browser from their photo and downloaded straight to their device. Cardlify stores only the answers, serial code and delivery status — so there is no photo database to leak.' },
   { q: 'Is any design skill required?', a: 'Not at all. The platform is built for non-designers. Just drag, drop, and you are ready to go.' },
   { q: 'Is my data secure?', a: 'Yes. Each project is private. Public links only allow submissions and do not expose other participants data.' },
   { q: 'Can I use this for event passes?', a: 'Absolutely. It is built for ID cards, event badges, certificates, gym memberships and more.' },

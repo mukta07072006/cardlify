@@ -651,32 +651,14 @@ export default function SubmissionForm() {
           ctx.restore();
         }
 
-        // Convert to blob and upload
-        canvas.toBlob(async (blob) => {
+        // Client-side only: the finished card lives in this tab as an
+        // object URL. It is never uploaded or stored in the database.
+        canvas.toBlob((blob) => {
           if (!blob) {
             reject('Failed to generate image');
             return;
           }
-
-          try {
-            const fileName = `${project.id}/${Date.now()}.png`;
-            const { error: uploadError } = await supabase.storage
-              .from('cards')
-              .upload(fileName, blob, {
-                contentType: 'image/png',
-                cacheControl: '3600'
-              });
-
-            if (uploadError) throw uploadError;
-
-            const { data: { publicUrl } } = supabase.storage
-              .from('cards')
-              .getPublicUrl(fileName);
-
-            resolve(publicUrl);
-          } catch (error) {
-            reject(error);
-          }
+          resolve(URL.createObjectURL(blob));
         }, 'image/png', 0.95);
       };
 
@@ -718,34 +700,10 @@ export default function SubmissionForm() {
     setSubmitting(true);
 
     try {
-      let photoUrl = '';
-      
-      // Upload photo if exists
-      if (photoFile) {
-        const fileExt = photoFile.name.split('.').pop();
-        const fileName = `${project!.id}/${Date.now()}.${fileExt}`;
-        
-        const { error: uploadError } = await supabase.storage
-          .from('photos')
-          .upload(fileName, photoFile, {
-            cacheControl: '3600',
-            upsert: false
-          });
-
-        if (uploadError) throw uploadError;
-
-        const { data: { publicUrl } } = supabase.storage
-          .from('photos')
-          .getPublicUrl(fileName);
-        
-        photoUrl = publicUrl;
-      }
-
-      // Wait to ensure fonts are fully loaded and cached for canvas
+      // The participant photo is used only to draw the card in this
+      // browser (local data URL). Nothing is uploaded.
       await new Promise(resolve => setTimeout(resolve, 500));
-
-      // Generate a card only when this project delivers one
-      const cardUrl = needsCard ? await generateCard(photoUrl) : null;
+      const cardUrl = needsCard ? await generateCard(photoPreview ?? '') : null;
 
       // Merge card layout answers with form answers into flat, export-friendly values
       const mergedAnswers: Record<string, string> = {};
@@ -782,8 +740,9 @@ export default function SubmissionForm() {
         participant_id: mergedAnswers['ID'] || null,
         department: mergedAnswers['Department'] || null,
         role: mergedAnswers['Role'] || null,
-        photo_url: photoUrl || null,
-        generated_card_url: cardUrl,
+        // Images are client-side only by design: no photo/card storage.
+        photo_url: null,
+        generated_card_url: null,
         field_values: mergedAnswers,
         serial_code: serialCode,
       };
@@ -995,7 +954,7 @@ export default function SubmissionForm() {
           </h2>
           <p className="mt-4 max-w-md text-center text-sm leading-relaxed text-foreground/55">
             {generatedCardUrl
-              ? `Your personalised card for ${project.project_name} is ready — download it, save it, share it.`
+              ? `Your personalised card for ${project.project_name} was made on your device and is not stored anywhere — download it now before closing this tab.`
               : `Your answers are with the organiser of ${project.project_name}. You can close this tab.`}
           </p>
 
@@ -1037,7 +996,7 @@ export default function SubmissionForm() {
               </Button>
 
               <p className="mono-label mt-4 text-[9px] text-foreground/35">
-                Save it to your phone · share it anywhere
+                Made on your device · not uploaded · download before closing
               </p>
             </>
           )}

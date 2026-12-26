@@ -3,7 +3,8 @@
 -- DO NOT apply until the rebuilt frontend is live: it must read the public
 -- page via get_public_project_page(slug) and submit via submit_response().
 -- After this, anonymous callers can no longer enumerate projects/fields or
--- insert raw submission rows, and participant photos/cards stop being public.
+-- insert raw submission rows. Participant photos/cards are client-side only
+-- (migration 01 already closed those buckets and nulls image URLs).
 -- ============================================================================
 
 begin;
@@ -73,7 +74,7 @@ begin
         email_status)
       values (p.id, btrim(_participant_name),
         nullif(lower(btrim(coalesce(_respondent_email, ''))), ''),
-        _photo_url, _generated_card_url, coalesce(_answers, '{}'::jsonb),
+        null, null, coalesce(_answers, '{}'::jsonb), -- images are client-side only
         case when p.email_notifications_enabled then code end,
         _idempotency_key,
         case when not p.email_notifications_enabled then 'disabled'
@@ -104,20 +105,5 @@ grant execute on function public.submit_response(text,text,jsonb,text,text,text,
 -- Raw anonymous inserts are closed; submit_response is the only public write.
 drop policy if exists "Anyone can insert submissions for active projects"
   on public.submissions;
-
--- Participant photos and generated cards become private; the app serves them
--- with short-lived signed URLs to the owner/viewers (and the participant's
--- own download happens from the canvas blob, not the bucket).
-update storage.buckets set public = false where id in ('photos','cards');
-drop policy if exists "Anyone can view photos" on storage.objects;
-drop policy if exists "Anyone can view cards" on storage.objects;
-drop policy if exists "Owners view participant files" on storage.objects;
-create policy "Owners view participant files" on storage.objects
-  for select to authenticated
-  using (bucket_id in ('photos','cards')
-    and (storage.foldername(name))[1] ~ '^[0-9a-f-]{36}$'
-    and exists (select 1 from public.projects p
-                where p.id::text = (storage.foldername(name))[1]
-                  and (p.user_id = auth.uid() or public.is_project_viewer(p.id))));
 
 commit;

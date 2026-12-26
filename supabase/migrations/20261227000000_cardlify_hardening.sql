@@ -261,7 +261,7 @@ end $$;
 -- ------------------------------------------------------------------ storage
 update storage.buckets set file_size_limit = 5242880,
   allowed_mime_types = array['image/png','image/jpeg','image/webp']
-where id in ('templates','photos','cards');
+where id = 'templates';
 
 -- Templates: owner-folder writes only (was: any signed-in user deletes anyone's).
 drop policy if exists "Authenticated users can upload templates" on storage.objects;
@@ -278,26 +278,31 @@ create policy "Owners update templates" on storage.objects for update to authent
 create policy "Owners delete templates" on storage.objects for delete to authenticated
   using (bucket_id = 'templates' and (storage.foldername(name))[1] = auth.uid()::text);
 
--- Photos/cards: anonymous upload only into an ACTIVE project's folder,
--- no anonymous update/delete. (Phase 2 makes these buckets private.)
+-- Participant photos and generated cards are CLIENT-SIDE ONLY (product
+-- decision 2026-12-27): the browser draws and downloads the card, nothing
+-- is uploaded. Close the legacy buckets: no public reads, no uploads.
+-- (Existing objects are left for the owner to delete; the app no longer
+-- writes or reads them, and new submissions store NULL image URLs.)
+update storage.buckets set public = false where id in ('photos','cards');
 drop policy if exists "Anyone can upload photos" on storage.objects;
 drop policy if exists "Anyone can upload cards" on storage.objects;
+drop policy if exists "Anyone can view photos" on storage.objects;
+drop policy if exists "Anyone can view cards" on storage.objects;
 drop policy if exists "Public upload to active project photos" on storage.objects;
 drop policy if exists "Public upload to active project cards" on storage.objects;
-create policy "Public upload to active project photos" on storage.objects
-  for insert to anon, authenticated
-  with check (bucket_id = 'photos'
-    and (storage.foldername(name))[1] ~ '^[0-9a-f-]{36}$'
-    and exists (select 1 from public.projects p
-                where p.id::text = (storage.foldername(name))[1]
-                  and p.status = 'active'));
-create policy "Public upload to active project cards" on storage.objects
-  for insert to anon, authenticated
-  with check (bucket_id = 'cards'
-    and (storage.foldername(name))[1] ~ '^[0-9a-f-]{36}$'
-    and exists (select 1 from public.projects p
-                where p.id::text = (storage.foldername(name))[1]
-                  and p.status = 'active'));
+
+-- Enforce it in the database too: a client can never persist an image URL.
+create or replace function public.strip_submission_images()
+returns trigger language plpgsql as $$
+begin
+  new.photo_url := null;
+  new.generated_card_url := null;
+  return new;
+end $$;
+drop trigger if exists strip_submission_images_trg on public.submissions;
+create trigger strip_submission_images_trg
+  before insert or update on public.submissions
+  for each row execute function public.strip_submission_images();
 
 -- --------------------------------------------------------------------- RPCs
 -- Dashboard in one query (was select-all + one count query per project).

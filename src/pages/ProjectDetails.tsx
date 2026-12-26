@@ -945,7 +945,9 @@ export default function ProjectDetails() {
                             <Download className="mr-1.5 h-3.5 w-3.5" /> Download
                           </Button>
                         ) : (
-                          <span className="mono-label text-[9px] text-foreground/40">Form response</span>
+                          <span className="mono-label text-[9px] text-foreground/40">
+                            {project?.template_image_url ? 'On participant device' : 'Form response'}
+                          </span>
                         )}
                       </TableCell>
                       <TableCell>
