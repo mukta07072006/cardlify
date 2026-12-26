@@ -147,6 +147,8 @@ export default function SubmissionForm() {
   const [availability, setAvailability] = useState<ProjectAvailability | null>(null);
   
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // One key per form session: double-taps/retries cannot create duplicates.
+  const idempotencyKeyRef = useRef(crypto.randomUUID());
 
   // A project delivers a card when it has artwork and is not form-only
   const needsCard = projectMode !== 'form' && Boolean(project?.template_image_url);
@@ -234,7 +236,7 @@ export default function SubmissionForm() {
 
   const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-  const normalizeField = (f: any): Field => {
+  const normalizeField = (f: Omit<Partial<Field>, 'field_type' | 'shape' | 'text_align'> & { field_type?: string; shape?: string | null; text_align?: string | null; width: number; height: number; x_position: number; y_position: number }): Field => {
     const width = clamp(Number.isFinite(f.width) ? f.width : 20, 1, 100);
     const height = clamp(Number.isFinite(f.height) ? f.height : 5, 1, 100);
     const x_position = clamp(Number.isFinite(f.x_position) ? f.x_position : 0, 0, 100 - width);
@@ -275,18 +277,19 @@ export default function SubmissionForm() {
   useEffect(() => {
     const loadProject = async () => {
       try {
-        // Determine the actual project ID to use
+        // /f/:slug and legacy /submit/:uuid both land here.
         let actualProjectId = projectId;
-        
-        // If we have a slug, try to extract ID or look it up
-        if (projectSlug && !projectId) {
-          const extractedId = extractProjectId(projectSlug);
-          if (extractedId) {
-            actualProjectId = extractedId;
+        if (actualProjectId && !extractProjectId(actualProjectId)) {
+          const { data: page } = await supabase.rpc('get_public_project_page', {
+            _identifier: actualProjectId,
+          });
+          const resolved = (page as { project?: { id?: string } } | null)?.project?.id;
+          if (resolved) {
+            actualProjectId = resolved;
           } else {
-            toast.error('Invalid project link');
-            navigate('/');
-            return;
+            const { data: bySlug } = await supabase
+              .from('projects').select('id').eq('slug', actualProjectId).maybeSingle();
+            actualProjectId = bySlug?.id;
           }
         }
 
@@ -349,14 +352,25 @@ export default function SubmissionForm() {
           setAnswers(initialAnswers);
         }
 
-        // Check if project owner is elite
-        const { data: profileData } = await supabase
-          .from('profiles')
-          .select('subscription_tier')
-          .eq('user_id', projectData.user_id)
-          .single();
-
-        setIsProjectOwnerElite(profileData?.subscription_tier === 'elite');
+        const { data: pageData } = await supabase.rpc('get_public_project_page', {
+          _identifier: actualProjectId,
+        });
+        const ownerIsElite = (pageData as { project?: { owner_is_elite?: boolean } } | null)
+          ?.project?.owner_is_elite;
+        if (typeof ownerIsElite === 'boolean') {
+          setIsProjectOwnerElite(ownerIsElite);
+        } else {
+          const { data: profileData } = await supabase
+            .from('profiles')
+            .select('subscription_tier, elite_expiry_date')
+            .eq('user_id', projectData.user_id)
+            .maybeSingle();
+          setIsProjectOwnerElite(
+            profileData?.subscription_tier === 'elite' &&
+              (!profileData.elite_expiry_date ||
+                new Date(profileData.elite_expiry_date).getTime() > Date.now()),
+          );
+        }
 
         // Load fields
         const { data: fieldsData, error: fieldsError } = await supabase
@@ -870,20 +884,38 @@ export default function SubmissionForm() {
       const participantName =
         nameAnswer || mergedAnswers['Name'] || Object.values(mergedAnswers)[0] || 'Anonymous';
 
-      const { error: submissionError } = await supabase
-        .from('submissions')
-        .insert({
-          id: submissionId,
-          project_id: project!.id,
-          participant_name: participantName,
-          participant_id: mergedAnswers['ID'] || null,
-          department: mergedAnswers['Department'] || null,
-          role: mergedAnswers['Role'] || null,
-          photo_url: photoUrl || null,
-          generated_card_url: cardUrl,
-          field_values: mergedAnswers,
-          serial_code: serialCode,
-        });
+      const submissionRow = {
+        id: submissionId,
+        project_id: project!.id,
+        participant_name: participantName,
+        participant_id: mergedAnswers['ID'] || null,
+        department: mergedAnswers['Department'] || null,
+        role: mergedAnswers['Role'] || null,
+        photo_url: photoUrl || null,
+        generated_card_url: cardUrl,
+        field_values: mergedAnswers,
+        serial_code: serialCode,
+      };
+      let { error: submissionError } = await supabase.from('submissions').insert({
+        ...submissionRow,
+        respondent_email: recipientEmail ? recipientEmail.toLowerCase() : null,
+        idempotency_key: idempotencyKeyRef.current,
+        email_status: !notificationsEnabled
+          ? 'disabled'
+          : recipientEmail
+            ? 'pending'
+            : 'no_email',
+      });
+      // Pre-migration database: retry without the new columns.
+      if (submissionError && /respondent_email|idempotency_key|email_status|schema cache/i
+            .test(submissionError.message)) {
+        ({ error: submissionError } = await supabase
+          .from('submissions').insert(submissionRow));
+      }
+      // A duplicate idempotency key means the first attempt already landed.
+      if (submissionError && /idempotency/i.test(submissionError.message)) {
+        submissionError = null;
+      }
 
       if (submissionError) {
         const message = `${submissionError.message} ${submissionError.details ?? ''}`;

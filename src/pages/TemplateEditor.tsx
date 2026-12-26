@@ -144,9 +144,11 @@ interface Field {
 
 interface Project {
   id: string;
+  user_id: string;
   project_name: string;
   template_image_url: string;
   status: string;
+  slug?: string | null;
 }
 
 interface HistoryState {
@@ -268,7 +270,6 @@ FieldOverlay.displayName = 'FieldOverlay';
 export default function TemplateEditor() {
   const { projectId } = useParams<{ projectId: string }>();
   const { user } = useAuth();
-  const { isElite, loading: roleLoading } = useUserRole();
   const navigate = useNavigate();
   
   const [project, setProject] = useState<Project | null>(null);
@@ -312,7 +313,8 @@ export default function TemplateEditor() {
   const [history, setHistory] = useState<HistoryState[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const maxHistory = 50;
-  const canEditTemplate = isElite;
+  const isOwner = Boolean(project && user && project.user_id === user.id);
+  const canEditTemplate = isOwner;
 
   // Check if mobile
   useEffect(() => {
@@ -472,7 +474,7 @@ export default function TemplateEditor() {
 
       if (projectError) throw projectError;
       setProject(projectData);
-      setFormLink(`${window.location.origin}/submit/${projectId}`);
+      setFormLink(`${window.location.origin}/f/${projectData.slug || projectId}`);
 
       const { data: fieldsData, error: fieldsError } = await supabase
         .from('fields')
@@ -486,18 +488,18 @@ export default function TemplateEditor() {
         const fontSize = (typeof f.font_size === 'number' && f.font_size > 0) ? f.font_size : 16;
 
         // Extract optional properties with defaults
-        const font_weight = (f as any).font_weight || 400;
-        const font_bold = (f as any).font_bold || false;
-        const font_italic = (f as any).font_italic || false;
-        const text_align = ((f as any).text_align || 'left') as 'left' | 'center' | 'right';
-        const rotation = (f as any).rotation || 0;
-        const opacity = (f as any).opacity ?? 1;
-        const shadow_enabled = (f as any).shadow_enabled ?? false;
-        const shadow_blur = (f as any).shadow_blur || 4;
-        const shadow_color = (f as any).shadow_color || '#000000';
-        const letter_spacing = (f as any).letter_spacing ?? 0;
-        const line_height = (f as any).line_height ?? 1.5;
-        const z_index = (f as any).z_index ?? 1;
+        const font_weight = f.font_weight || 400;
+        const font_bold = f.font_bold || false;
+        const font_italic = f.font_italic || false;
+        const text_align = (f.text_align || 'left') as 'left' | 'center' | 'right';
+        const rotation = f.rotation || 0;
+        const opacity = f.opacity ?? 1;
+        const shadow_enabled = f.shadow_enabled ?? false;
+        const shadow_blur = f.shadow_blur || 4;
+        const shadow_color = f.shadow_color || '#000000';
+        const letter_spacing = f.letter_spacing ?? 0;
+        const line_height = f.line_height ?? 1.5;
+        const z_index = f.z_index ?? 1;
 
         if (isLegacyFormat) {
           return normalizeField({
@@ -566,7 +568,7 @@ export default function TemplateEditor() {
 
   const handleReplaceTemplateImage = async (event: React.ChangeEvent<HTMLInputElement>) => {
     if (!canEditTemplate) {
-      toast.error('Main template changes are available for Pro users only.');
+      toast.error('Only the project owner can change the template.');
       return;
     }
 
@@ -618,7 +620,7 @@ export default function TemplateEditor() {
 
   const handleEditRestriction = useCallback(() => {
     if (!canEditTemplate) {
-      toast.error('Template editing is available for Pro users only. Upgrade to move, resize, or adjust your design.');
+      toast.error('Only the project owner can edit this template.');
       return false;
     }
     return true;
@@ -903,21 +905,22 @@ export default function TemplateEditor() {
     
     setSaving(true);
     try {
-      await supabase
-        .from('fields')
-        .delete()
-        .eq('project_id', projectId);
-
-      const fieldsToSave = fields.map(({ id, ...field }) => ({
-        project_id: projectId,
-        ...field,
-      }));
-
-      const { error } = await supabase
-        .from('fields')
-        .insert(fieldsToSave);
-
-      if (error) throw error;
+      const payload = fields.map(({ id: _id, ...field }) => field);
+      // One transaction server-side; the old delete-then-insert wiped the
+      // layout if the insert failed.
+      const { error: rpcError } = await supabase.rpc('save_template_fields', {
+        _project_id: projectId,
+        _fields: payload,
+      });
+      if (rpcError) {
+        // Migration not applied yet — fall back, but check the delete result.
+        const { error: deleteError } = await supabase
+          .from('fields').delete().eq('project_id', projectId);
+        if (deleteError) throw deleteError;
+        const { error } = await supabase.from('fields')
+          .insert(payload.map((field) => ({ project_id: projectId, ...field })));
+        if (error) throw error;
+      }
       
       toast.success('Template saved successfully!');
     } catch (error) {
@@ -950,8 +953,8 @@ export default function TemplateEditor() {
     if (!canEditTemplate) {
       return (
         <div className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-          <p className="font-medium">Pro editing is required to change layout details.</p>
-          <p>Upgrade to Pro to move, resize, or style fields directly in your template.</p>
+          <p className="font-medium">You are viewing someone else's template.</p>
+          <p>Only the project owner can move, resize, or style fields.</p>
           <Button variant="outline" size="sm" onClick={() => navigate('/pricing')} className="mt-1">
             Upgrade to Pro
           </Button>
@@ -1375,7 +1378,7 @@ export default function TemplateEditor() {
     );
   };
 
-  if (loading || roleLoading) {
+  if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <div className="text-center">

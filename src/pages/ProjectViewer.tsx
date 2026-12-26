@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
+import { csvCell } from '@/lib/csv';
 import { Button } from '@/components/ui/button';
 import { Eyebrow, Wordmark } from '@/components/studio';
 import { toast } from 'sonner';
@@ -53,7 +54,6 @@ const cellValue = (row: GuestSubmission, key: string) => {
   return Array.isArray(raw) ? raw.join(', ') : String(raw);
 };
 
-const csvCell = (value: string) => `"${value.replace(/"/g, '""')}"`;
 
 export default function ProjectViewer() {
   const { projectId } = useParams<{ projectId: string }>();

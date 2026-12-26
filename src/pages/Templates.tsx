@@ -16,8 +16,6 @@ interface Template {
   category: string;
   created_at: string;
   created_by: string | null;
-  download_count: number;
-  like_count: number;
 }
 
 const categories = ['All', 'Corporate', 'Events', 'Education', 'Fitness', 'Professional', 'Community'];
@@ -42,13 +40,7 @@ export default function Templates() {
 
       if (error) throw error;
 
-      const templatesWithStats = (data || []).map((template) => ({
-        ...template,
-        download_count: Math.floor(Math.random() * 2000) + 100,
-        like_count: Math.floor(Math.random() * 150) + 20,
-      }));
-
-      setTemplates(templatesWithStats);
+      setTemplates(data || []);
     } catch (error) {
       console.error('Error fetching templates:', error);
       toast.error('Could not load templates right now');
@@ -151,10 +143,7 @@ export default function Templates() {
                       <h2 className="font-display text-lg leading-tight tracking-tight">
                         {template.name}
                       </h2>
-                      <span className="flex shrink-0 items-center gap-1 text-xs text-foreground/40">
-                        <Star className="h-3 w-3" />
-                        {template.like_count}
-                      </span>
+
                     </div>
                     <p className="mt-3 flex-1 text-sm leading-relaxed text-foreground/50">
                       {template.description || 'A clean, editable layout ready for your brand.'}
@@ -162,7 +151,7 @@ export default function Templates() {
 
                     <div className="mt-6 flex items-center justify-between border-t border-foreground/10 pt-5">
                       <span className="mono-label text-[9px] text-foreground/35">
-                        {template.download_count} uses
+                        {template.category}
                       </span>
                       <Button
                         size="sm"

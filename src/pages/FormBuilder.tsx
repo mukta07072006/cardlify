@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
+import ProjectTabs from '@/components/ProjectTabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -37,6 +38,7 @@ import {
 
 interface FormProject {
   id: string;
+  user_id: string;
   project_name: string;
   project_mode: string | null;
   form_title: string | null;
@@ -234,13 +236,18 @@ export default function FormBuilder() {
       const { data, error } = await supabase
         .from('projects')
         .select(
-          'id, project_name, project_mode, form_title, form_description, form_header_image_url, email_notifications_enabled, email_sender_name, photo_required, status, auto_close_at, max_submissions',
+          'id, user_id, project_name, project_mode, form_title, form_description, form_header_image_url, email_notifications_enabled, email_sender_name, photo_required, status, auto_close_at, max_submissions',
         )
         .eq('id', projectId)
         .single();
 
       if (error) throw error;
       if (!data) throw new Error('Project not found');
+      if (data.user_id !== user?.id) {
+        toast.error('Only the project owner can edit this form.');
+        navigate('/dashboard');
+        return;
+      }
 
       setProject(data);
 
@@ -473,47 +480,51 @@ export default function FormBuilder() {
 
     setSaving(true);
     try {
-      const { error: projectError } = await supabase
-        .from('projects')
-        .update({
-          form_title: formTitle.trim() || project.project_name,
-          form_description: formDescription.trim() || null,
-          form_header_image_url: formHeaderImageUrl,
-          auto_close_at: fromDateTimeLocal(autoCloseAt),
-          max_submissions: limit,
-          email_notifications_enabled: emailNotifications,
-          email_sender_name: emailSenderName.trim() || project.project_name,
-          photo_required: photoRequired,
-        })
-        .eq('id', project.id);
-
-      if (projectError) throw projectError;
-
-      const keptIds = labelled.filter((field) => field.persisted).map((field) => field.id);
-      const removedIds = originalIds.filter((id) => !keptIds.includes(id));
-      if (removedIds.length) {
-        const { error } = await supabase.from('form_fields').delete().in('id', removedIds);
-        if (error) throw error;
-      }
-
-      for (let index = 0; index < labelled.length; index += 1) {
-        const field = labelled[index];
-        const payload = {
-          project_id: project.id,
-          label: field.label,
-          field_type: field.field_type,
-          placeholder: field.placeholder?.trim() || null,
-          help_text: field.help_text?.trim() || null,
-          required: field.required,
-          options: hasOptions(field.field_type) ? field.options.map((o) => o.trim()).filter(Boolean) : [],
-          position: index,
-        };
-
-        if (field.persisted) {
-          const { error } = await supabase.from('form_fields').update(payload).eq('id', field.id);
+      const settings = {
+        form_title: formTitle.trim() || project.project_name,
+        form_description: formDescription.trim() || null,
+        form_header_image_url: formHeaderImageUrl,
+        auto_close_at: fromDateTimeLocal(autoCloseAt),
+        max_submissions: limit,
+        email_notifications_enabled: emailNotifications,
+        email_sender_name: emailSenderName.trim() || project.project_name,
+        photo_required: photoRequired,
+      };
+      const questions = labelled.map((field, index) => ({
+        id: field.id,
+        label: field.label,
+        field_type: field.field_type,
+        placeholder: field.placeholder?.trim() || null,
+        help_text: field.help_text?.trim() || null,
+        required: field.required,
+        options: hasOptions(field.field_type)
+          ? field.options.map((o) => o.trim()).filter(Boolean)
+          : [],
+        position: index,
+      }));
+      // Settings + questions in one transaction; legacy path only until
+      // the hardening migration is applied.
+      const { error: rpcError } = await supabase.rpc('save_form_definition', {
+        _project_id: project.id,
+        _settings: settings,
+        _questions: questions,
+      });
+      if (rpcError) {
+        const { error: projectError } = await supabase
+          .from('projects').update(settings).eq('id', project.id);
+        if (projectError) throw projectError;
+        const keptIds = labelled.filter((f) => f.persisted).map((f) => f.id);
+        const removedIds = originalIds.filter((id) => !keptIds.includes(id));
+        if (removedIds.length) {
+          const { error } = await supabase.from('form_fields').delete().in('id', removedIds);
           if (error) throw error;
-        } else {
-          const { error } = await supabase.from('form_fields').insert({ id: field.id, ...payload });
+        }
+        for (const q of questions) {
+          const field = labelled.find((f) => f.id === q.id)!;
+          const { id: _id, ...payload } = q;
+          const { error } = field.persisted
+            ? await supabase.from('form_fields').update({ project_id: project.id, ...payload }).eq('id', q.id)
+            : await supabase.from('form_fields').insert({ id: q.id, project_id: project.id, ...payload });
           if (error) throw error;
         }
       }
@@ -611,6 +622,11 @@ export default function FormBuilder() {
       </header>
 
       <main className="mx-auto max-w-[820px] px-5 pt-12 sm:px-6">
+        {projectId && (
+          <div className="mb-8 flex">
+            <ProjectTabs projectId={projectId} active="form" mode={project?.project_mode} />
+          </div>
+        )}
         <Eyebrow>Form builder</Eyebrow>
         <h2 className="display-lg mt-4">
           Ask the right
