@@ -42,3 +42,8 @@ export const createSerialCode = (title: string) => {
   const suffix = Array.from(bytes, (byte) => SERIAL_ALPHABET[byte % SERIAL_ALPHABET.length]).join('');
   return `${serialPrefix(title) || 'CARD'}-${suffix}`;
 };
+
+/** Card field that stamps the submission's serial code onto the card. */
+export const SERIAL_FIELD_NAME = '{{serial.code}}';
+export const isSerialField = (field: { field_type: string; field_name: string }) =>
+  field.field_type === 'text' && field.field_name.trim() === SERIAL_FIELD_NAME;
