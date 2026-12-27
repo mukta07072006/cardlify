@@ -330,7 +330,7 @@ export default function Admin() {
 
   if (authLoading || roleLoading || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-foreground/40" />
       </div>
     );
@@ -341,52 +341,37 @@ export default function Admin() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Decorative gradient blur */}
-      <div className="fixed top-0 left-0 w-full h-64 bg-gradient-to-b from-lilac/30 to-transparent pointer-events-none" />
-
-      {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-foreground/10 bg-background/80 backdrop-blur-xl">
-        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-lilac/60 to-lilac/30 border border-rose-100 flex items-center justify-center shadow-sm">
-              <Shield className="w-5 h-5 text-rose-600" />
-            </div>
-            <div>
-              <h1 className="font-serif text-lg font-semibold tracking-wide text-slate-800">
-                Cardlify <span className="text-rose-600">Admin</span>
-              </h1>
-              <p className="text-xs text-rose-400 font-medium uppercase tracking-wider">System Control</p>
-            </div>
+    <main className="mx-auto w-full max-w-[1200px] px-5 py-8 md:px-8 md:py-10">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mono-label text-[10px] text-lime">System control</p>
+            <h1 className="metal-text mt-2 font-display text-4xl font-semibold tracking-tight">Admin</h1>
+            <p className="mt-2 text-sm text-white/50">Users, projects and template gallery</p>
           </div>
-          <div className="flex items-center gap-2">
-            <Button 
-              variant="outline"
-              size="sm" 
-              onClick={() => navigate('/admin/elite')}
-              className="text-amber-600 border-amber-200 hover:bg-amber-50 rounded-full px-4"
-            >
-              <Crown className="w-4 h-4 mr-2" />
-              Elite Admin
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              onClick={() => navigate('/dashboard')}
-              className="text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-full px-4"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Dashboard
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => navigate('/admin')} className="rounded-full">Main admin</Button>
+            <Button variant="outline" size="sm" onClick={() => navigate('/admin/elite')} className="rounded-full">
+              <Crown className="mr-2 h-4 w-4" /> Elite admin
             </Button>
           </div>
         </div>
-      </header>
+        <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[
+            { label: 'Users', value: users.length },
+            { label: 'Elite members', value: users.filter((u) => u.subscription_tier === 'elite').length },
+            { label: 'Projects', value: projects.length },
+            { label: 'Templates', value: templates.length },
+          ].map((stat) => (
+            <div key={stat.label} className="glass-card rounded-3xl p-5">
+              <p className="mono-label text-[9px] text-white/45">{stat.label}</p>
+              <p className="mt-2 font-display text-3xl font-semibold text-white">{stat.value}</p>
+            </div>
+          ))}
+        </div>
 
-      {/* Main Content */}
-      <main className="container mx-auto px-6 py-10 relative z-10">
         <Tabs defaultValue="users" className="space-y-8">
           <div className="flex items-center justify-between">
-            <TabsList className="bg-white/[0.05] border border-rose-100 p-1 rounded-2xl h-auto shadow-sm backdrop-blur-sm">
+            <TabsList className="bg-white/[0.05] border border-white/10 p-1 rounded-2xl h-auto shadow-sm backdrop-blur-sm">
               <TabsTrigger 
                 value="users" 
                 className="rounded-xl px-6 py-2.5 data-[state=active]:bg-lime data-[state=active]:text-black data-[state=active]:shadow-md transition-all duration-300"
@@ -414,14 +399,14 @@ export default function Admin() {
           {/* Elite Duration Management Section */}
           <div className="mb-8">
             <Card className="border-foreground/10 shadow-studio bg-white/[0.05] backdrop-blur-sm">
-              <CardHeader className="bg-gradient-to-r from-amber-50 to-amber-100/30 border-b border-amber-100 px-8 py-6">
+              <CardHeader className="bg-lime/[0.05] border-b border-lime/20 px-8 py-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-amber-100 to-amber-50 border border-amber-200 flex items-center justify-center shadow-sm">
-                    <Crown className="w-6 h-6 text-amber-600" />
+                  <div className="w-12 h-12 rounded-xl bg-lime/15 border border-lime/30 flex items-center justify-center shadow-sm">
+                    <Crown className="w-6 h-6 text-lime" />
                   </div>
                   <div>
-                    <CardTitle className="text-xl font-serif text-slate-800">Elite Membership Management</CardTitle>
-                    <CardDescription className="text-slate-500">
+                    <CardTitle className="text-xl font-display tracking-tight text-white">Elite Membership Management</CardTitle>
+                    <CardDescription className="text-white/55">
                       Set duration for elite subscriptions
                     </CardDescription>
                   </div>
@@ -430,21 +415,21 @@ export default function Admin() {
               <CardContent className="p-8">
                 <div className="flex flex-wrap items-end gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="duration" className="text-amber-700">Duration</Label>
+                    <Label htmlFor="duration" className="text-lime">Duration</Label>
                     <Input
                       id="duration"
                       type="number"
                       min="1"
                       value={selectedDuration}
                       onChange={(e) => setSelectedDuration(parseInt(e.target.value) || 1)}
-                      className="w-32 border-amber-200 focus-visible:ring-amber-500"
+                      className="w-32 border-lime/30 focus-visible:ring-lime"
                       placeholder="Duration"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="unit" className="text-amber-700">Unit</Label>
+                    <Label htmlFor="unit" className="text-lime">Unit</Label>
                     <Select value={durationUnit} onValueChange={(value: 'month' | 'year') => setDurationUnit(value)}>
-                      <SelectTrigger id="unit" className="w-32 border-amber-200 focus:ring-amber-500">
+                      <SelectTrigger id="unit" className="w-32 border-lime/30 focus:ring-lime">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -456,7 +441,7 @@ export default function Admin() {
                   <Button 
                     onClick={handleEliteUpgrade}
                     disabled={!selectedUserId}
-                    className="bg-amber-500 hover:bg-amber-600 text-white rounded-xl shadow-lg shadow-amber-200/50"
+                    className="bg-lime/100 hover:bg-amber-600 text-white rounded-xl shadow-lg shadow-lime-500/20"
                   >
                     <Crown className="w-4 h-4 mr-2" />
                     Apply Elite Duration
@@ -469,34 +454,34 @@ export default function Admin() {
           {/* Users Tab */}
           <TabsContent value="users" className="animate-in fade-in-50 duration-500">
             <Card className="border-foreground/10 shadow-studio bg-white/[0.05] backdrop-blur-sm overflow-hidden">
-              <CardHeader className="bg-gradient-to-r from-white to-rose-50/30 border-b border-rose-50 px-8 py-6">
-                <CardTitle className="text-xl font-serif text-slate-800">User Management</CardTitle>
-                <CardDescription className="text-slate-500">
+              <CardHeader className="bg-white/[0.02] border-b border-white/[0.07] px-8 py-6">
+                <CardTitle className="text-xl font-display tracking-tight text-white">User Management</CardTitle>
+                <CardDescription className="text-white/55">
                   Overview of all registered users and their subscription tiers
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-0">
                 <Table>
                   <TableHeader className="bg-background">
-                    <TableRow className="hover:bg-transparent border-rose-100">
-                      <TableHead className="pl-8 text-rose-900/60 font-medium">Name</TableHead>
-                      <TableHead className="text-rose-900/60 font-medium">Email</TableHead>
-                      <TableHead className="text-rose-900/60 font-medium">Projects</TableHead>
-                      <TableHead className="text-rose-900/60 font-medium">Status</TableHead>
-                      <TableHead className="text-rose-900/60 font-medium">Expiry</TableHead>
-                      <TableHead className="text-rose-900/60 font-medium">Joined</TableHead>
-                      <TableHead className="text-rose-900/60 font-medium text-right pr-8">Actions</TableHead>
+                    <TableRow className="hover:bg-transparent border-white/10">
+                      <TableHead className="pl-8 text-white/45 font-medium">Name</TableHead>
+                      <TableHead className="text-white/45 font-medium">Email</TableHead>
+                      <TableHead className="text-white/45 font-medium">Projects</TableHead>
+                      <TableHead className="text-white/45 font-medium">Status</TableHead>
+                      <TableHead className="text-white/45 font-medium">Expiry</TableHead>
+                      <TableHead className="text-white/45 font-medium">Joined</TableHead>
+                      <TableHead className="text-white/45 font-medium text-right pr-8">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {users.map((u) => (
-                      <TableRow key={u.id} className="hover:bg-rose-50/40 border-rose-50 transition-colors">
-                        <TableCell className="pl-8 font-medium text-slate-700">{u.name}</TableCell>
-                        <TableCell className="text-slate-500">{u.email}</TableCell>
+                      <TableRow key={u.id} className="hover:bg-white/[0.03] border-white/[0.07] transition-colors">
+                        <TableCell className="pl-8 font-medium text-white/90">{u.name}</TableCell>
+                        <TableCell className="text-white/55">{u.email}</TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                             <span className="font-semibold text-rose-600">{u.project_count}</span>
-                             <span className="text-xs text-slate-400">projects</span>
+                             <span className="font-semibold text-lime">{u.project_count}</span>
+                             <span className="text-xs text-white/40">projects</span>
                           </div>
                         </TableCell>
                         <TableCell>
@@ -504,24 +489,24 @@ export default function Admin() {
                             variant="outline"
                             className={`rounded-full px-3 py-0.5 border-0 font-normal ${
                               u.subscription_tier === 'elite' 
-                                ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' 
+                                ? 'bg-lime/10 text-lime ring-1 ring-lime/40' 
                                 : 'bg-white/[0.06] text-foreground/60'
                             }`}
                           >
                             {u.subscription_tier === 'elite' ? (
-                              <><Crown className="w-3 h-3 mr-1.5 fill-amber-200" /> Elite Member</>
+                              <><Crown className="w-3 h-3 mr-1.5 fill-lime/40" /> Elite Member</>
                             ) : 'Free Tier'}
                           </Badge>
                         </TableCell>
                         <TableCell>
                           {u.subscription_tier === 'elite' && u.elite_expiry_date ? (
                             <div className="flex items-center gap-1 text-xs">
-                              <Clock className="w-3 h-3 text-amber-500" />
+                              <Clock className="w-3 h-3 text-lime/80" />
                               {new Date(u.elite_expiry_date).toLocaleDateString()}
                             </div>
                           ) : '-'}
                         </TableCell>
-                        <TableCell className="text-slate-500">
+                        <TableCell className="text-white/55">
                           {new Date(u.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                         </TableCell>
                         <TableCell className="text-right pr-8">
@@ -531,7 +516,7 @@ export default function Admin() {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => toggleUserElite(u.id, u.subscription_tier)}
-                                className="rounded-full text-xs font-medium border-rose-200 text-rose-700 hover:bg-rose-50"
+                                className="rounded-full text-xs font-medium border-white/15 text-lime hover:bg-lime/10"
                               >
                                 Downgrade
                               </Button>
@@ -544,7 +529,7 @@ export default function Admin() {
                                   setSelectedDuration(1);
                                   setDurationUnit('month');
                                 }}
-                                className="rounded-full text-xs font-medium border-white/15 text-foreground/60 hover:bg-white/[0.06] hover:text-rose-600"
+                                className="rounded-full text-xs font-medium border-white/15 text-foreground/60 hover:bg-white/[0.06] hover:text-lime"
                               >
                                 Set Elite
                               </Button>
@@ -562,38 +547,38 @@ export default function Admin() {
           {/* Projects Tab */}
           <TabsContent value="projects" className="animate-in fade-in-50 duration-500">
             <Card className="border-foreground/10 shadow-studio bg-white/[0.05] backdrop-blur-sm overflow-hidden">
-              <CardHeader className="bg-gradient-to-r from-white to-rose-50/30 border-b border-rose-50 px-8 py-6">
-                <CardTitle className="text-xl font-serif text-slate-800">Project Oversight</CardTitle>
-                <CardDescription className="text-slate-500">
+              <CardHeader className="bg-white/[0.02] border-b border-white/[0.07] px-8 py-6">
+                <CardTitle className="text-xl font-display tracking-tight text-white">Project Oversight</CardTitle>
+                <CardDescription className="text-white/55">
                   Global view of all user projects and generation statistics
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-0">
                 <Table>
                   <TableHeader className="bg-background">
-                    <TableRow className="hover:bg-transparent border-rose-100">
-                      <TableHead className="pl-8 text-rose-900/60 font-medium">Project Name</TableHead>
-                      <TableHead className="text-rose-900/60 font-medium">Owner</TableHead>
-                      <TableHead className="text-rose-900/60 font-medium">Status</TableHead>
-                      <TableHead className="text-rose-900/60 font-medium">Generations</TableHead>
-                      <TableHead className="text-rose-900/60 font-medium">Created</TableHead>
+                    <TableRow className="hover:bg-transparent border-white/10">
+                      <TableHead className="pl-8 text-white/45 font-medium">Project Name</TableHead>
+                      <TableHead className="text-white/45 font-medium">Owner</TableHead>
+                      <TableHead className="text-white/45 font-medium">Status</TableHead>
+                      <TableHead className="text-white/45 font-medium">Generations</TableHead>
+                      <TableHead className="text-white/45 font-medium">Created</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {projects.map((project) => (
-                      <TableRow key={project.id} className="hover:bg-rose-50/40 border-rose-50 transition-colors">
-                        <TableCell className="pl-8 font-medium text-slate-700">
+                      <TableRow key={project.id} className="hover:bg-white/[0.03] border-white/[0.07] transition-colors">
+                        <TableCell className="pl-8 font-medium text-white/90">
                           <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-rose-400" />
+                            <div className="w-2 h-2 rounded-full bg-lime" />
                             {project.project_name}
                           </div>
                         </TableCell>
-                        <TableCell className="text-slate-500">{project.user_email}</TableCell>
+                        <TableCell className="text-white/55">{project.user_email}</TableCell>
                         <TableCell>
                           <Badge 
                             className={`rounded-full px-3 font-normal border-0 ${
                               project.status === 'active' 
-                                ? 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200' 
+                                ? 'bg-lime/10 text-lime ring-1 ring-lime/40' 
                                 : 'bg-white/[0.06] text-foreground/50'
                             }`}
                           >
@@ -601,12 +586,12 @@ export default function Admin() {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <div className="flex items-center gap-1.5 text-slate-600">
-                            <Sparkles className="w-3 h-3 text-rose-400" />
+                          <div className="flex items-center gap-1.5 text-white/70">
+                            <Sparkles className="w-3 h-3 text-lime/70" />
                             {project.submission_count}
                           </div>
                         </TableCell>
-                        <TableCell className="text-slate-500">
+                        <TableCell className="text-white/55">
                           {new Date(project.created_at).toLocaleDateString()}
                         </TableCell>
                       </TableRow>
@@ -620,23 +605,23 @@ export default function Admin() {
           {/* Templates Tab */}
           <TabsContent value="templates" className="animate-in fade-in-50 duration-500">
             <Card className="border-foreground/10 shadow-studio bg-white/[0.05] backdrop-blur-sm">
-              <CardHeader className="flex flex-row items-center justify-between border-b border-rose-50 px-8 py-6">
+              <CardHeader className="flex flex-row items-center justify-between border-b border-white/[0.07] px-8 py-6">
                 <div>
-                  <CardTitle className="text-xl font-serif text-slate-800">Template Gallery</CardTitle>
-                  <CardDescription className="text-slate-500">
+                  <CardTitle className="text-xl font-display tracking-tight text-white">Template Gallery</CardTitle>
+                  <CardDescription className="text-white/55">
                     Curate the visual templates available to users
                   </CardDescription>
                 </div>
                 <Dialog open={templateDialogOpen} onOpenChange={setTemplateDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button className="bg-rose-600 hover:bg-rose-700 text-white rounded-full shadow-lg shadow-rose-200">
+                    <Button className="rounded-full shadow-lg shadow-lime-500/20">
                       <Plus className="w-4 h-4 mr-2" />
                       Add Template
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
-                      <DialogTitle className="font-serif text-xl">New Template</DialogTitle>
+                      <DialogTitle className="font-display tracking-tight text-xl">New Template</DialogTitle>
                       <DialogDescription>
                         Upload a design preview and assign category details.
                       </DialogDescription>
@@ -646,7 +631,7 @@ export default function Admin() {
                         <Label htmlFor="name">Template Name</Label>
                         <Input
                           id="name"
-                          className="focus-visible:ring-rose-500"
+                          className="focus-visible:ring-lime"
                           value={templateName}
                           onChange={(e) => setTemplateName(e.target.value)}
                           placeholder="e.g., Corporate ID Card"
@@ -656,7 +641,7 @@ export default function Admin() {
                         <Label htmlFor="description">Description (optional)</Label>
                         <Input
                           id="description"
-                          className="focus-visible:ring-rose-500"
+                          className="focus-visible:ring-lime"
                           value={templateDescription}
                           onChange={(e) => setTemplateDescription(e.target.value)}
                           placeholder="Brief description"
@@ -666,7 +651,7 @@ export default function Admin() {
                         <Label htmlFor="category">Category</Label>
                         <Input
                           id="category"
-                          className="focus-visible:ring-rose-500"
+                          className="focus-visible:ring-lime"
                           value={templateCategory}
                           onChange={(e) => setTemplateCategory(e.target.value)}
                           placeholder="e.g., corporate, event"
@@ -674,7 +659,7 @@ export default function Admin() {
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="image">Preview Image</Label>
-                        <div className="border-2 border-dashed border-rose-200 rounded-lg p-4 bg-background hover:bg-rose-50 transition-colors">
+                        <div className="border-2 border-dashed border-white/15 rounded-lg p-4 bg-background hover:bg-lime/10 transition-colors">
                             <Input
                             id="image"
                             type="file"
@@ -686,7 +671,7 @@ export default function Admin() {
                       </div>
                     </div>
                     <DialogFooter>
-                      <Button variant="outline" onClick={() => setTemplateDialogOpen(false)} className="border-rose-200 hover:bg-rose-50 text-rose-700">
+                      <Button variant="outline" onClick={() => setTemplateDialogOpen(false)} className="border-white/15 hover:bg-lime/10 text-lime">
                         Cancel
                       </Button>
                       <Button onClick={handleAddTemplate} disabled={uploading} className="bg-rose-600 hover:bg-rose-700 text-white">
@@ -702,18 +687,18 @@ export default function Admin() {
               </CardHeader>
               <CardContent className="p-8">
                 {templates.length === 0 ? (
-                  <div className="text-center py-16 border-2 border-dashed border-rose-100 rounded-2xl bg-rose-50/30">
-                    <div className="w-16 h-16 bg-[#0e1a09] rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-rose-100">
-                        <Image className="w-8 h-8 text-rose-300" />
+                  <div className="text-center py-16 border-2 border-dashed border-white/10 rounded-2xl bg-white/[0.03]">
+                    <div className="w-16 h-16 bg-[#0e1a09] rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-white/10">
+                        <Image className="w-8 h-8 text-lime/50" />
                     </div>
-                    <p className="text-slate-800 font-medium">No templates yet</p>
-                    <p className="text-slate-400 text-sm mt-1">Add your first design to get started.</p>
+                    <p className="text-white font-medium">No templates yet</p>
+                    <p className="text-white/40 text-sm mt-1">Add your first design to get started.</p>
                   </div>
                 ) : (
                   <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {templates.map((template) => (
-                      <Card key={template.id} className="group overflow-hidden border-rose-100 hover:border-rose-200 hover:shadow-lg hover:shadow-rose-100/50 transition-all duration-300">
-                        <div className="aspect-video bg-rose-50 relative overflow-hidden">
+                      <Card key={template.id} className="group overflow-hidden border-white/10 hover:border-white/15 hover:shadow-lg hover:shadow-black/40 transition-all duration-300">
+                        <div className="aspect-video bg-lime/10 relative overflow-hidden">
                           <img
                             src={template.image_url}
                             alt={template.name}
@@ -726,14 +711,14 @@ export default function Admin() {
                         <CardContent className="p-4 bg-[#0e1a09]">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <h4 className="font-semibold text-slate-800">{template.name}</h4>
-                              <Badge variant="secondary" className="mt-2 bg-rose-50 text-rose-600 hover:bg-rose-100 border-0">
+                              <h4 className="font-semibold text-white">{template.name}</h4>
+                              <Badge variant="secondary" className="mt-2 bg-lime/10 text-lime hover:bg-lime/20 border-0">
                                 {template.category}
                               </Badge>
                             </div>
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full">
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-white/40 hover:text-red-500 hover:bg-red-50 rounded-full">
                                   <Trash2 className="w-4 h-4" />
                                 </Button>
                               </AlertDialogTrigger>
@@ -765,7 +750,6 @@ export default function Admin() {
             </Card>
           </TabsContent>
         </Tabs>
-      </main>
-    </div>
+    </main>
   );
 }

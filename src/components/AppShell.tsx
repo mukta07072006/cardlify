@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Crown, FolderOpen, LayoutTemplate, LogOut, Shield, User } from "lucide-react";
+import { Suspense } from "react";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Crown, FolderOpen, LayoutTemplate, Loader2, LogOut, Shield, User } from "lucide-react";
 import { Wordmark } from "@/components/studio";
 import { useAuth } from "@/lib/auth";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -14,10 +15,10 @@ const NAV = [
 ];
 
 /**
- * Signed-in workspace shell: ink sidebar on desktop, top bar on mobile.
- * Replaces the per-page hand-rolled headers in the app area.
+ * Signed-in workspace shell as a layout route: the sidebar mounts once and
+ * only the page content swaps on navigation (no sidebar refresh/flash).
  */
-export default function AppShell({ children }: { children: ReactNode }) {
+export default function AppShell({ children }: { children?: ReactNode }) {
   const { signOut } = useAuth();
   const { isAdmin, isElite } = useUserRole();
   const navigate = useNavigate();
@@ -37,7 +38,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <span
           className={cn(
             "mono-label mt-6 w-fit rounded-full px-3 py-1.5 text-[9px]",
-            isElite ? "bg-lime text-foreground" : "border border-paper/25 text-paper/60",
+            isElite ? "bg-lime font-semibold text-black" : "border border-paper/25 text-paper/60",
           )}
         >
           {isElite ? "Elite member" : "Free plan"}
@@ -52,7 +53,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   "flex items-center gap-3 rounded-full px-4 py-2.5 text-sm transition",
                   isActive
                     ? "bg-lime font-medium text-black"
-                    : "text-paper/55 hover:bg-paper/8 hover:text-paper",
+                    : "text-paper/55 hover:bg-paper/10 hover:text-paper",
                 )
               }
             >
@@ -66,7 +67,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => navigate("/pricing")}
-              className="flex items-center gap-3 rounded-full bg-lime px-4 py-2.5 text-left text-sm font-medium text-foreground transition hover:brightness-105"
+              className="flex items-center gap-3 rounded-full bg-lime px-4 py-2.5 text-left text-sm font-semibold text-black transition hover:brightness-105"
             >
               <Crown className="h-4 w-4" /> Get 1 month free Elite
             </button>
@@ -74,7 +75,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={signOut}
-            className="flex items-center gap-3 rounded-full px-4 py-2.5 text-left text-sm text-paper/55 transition hover:bg-paper/8 hover:text-paper"
+            className="flex items-center gap-3 rounded-full px-4 py-2.5 text-left text-sm text-paper/55 transition hover:bg-paper/10 hover:text-paper"
           >
             <LogOut className="h-4 w-4" /> Sign out
           </button>
@@ -115,7 +116,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
             </nav>
           </div>
         </header>
-        {children}
+        <Suspense
+          fallback={
+            <div className="flex min-h-[60vh] items-center justify-center">
+              <Loader2 className="h-7 w-7 animate-spin text-lime/70" />
+            </div>
+          }
+        >
+          {children ?? <Outlet />}
+        </Suspense>
       </div>
     </div>
   );

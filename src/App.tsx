@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { AuthProvider, useAuth } from "@/lib/auth";
+import AppShell from "@/components/AppShell";
 
 // Route-level code splitting: the editor, admin and PDF export no longer ship
 // in the first load for landing-page and public-form visitors.
@@ -66,15 +67,19 @@ const App = () => (
                 <Route path="/submit/:projectId" element={<SubmissionForm />} />
                 <Route path="/f/:projectId" element={<SubmissionForm />} />
 
-                <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
-                <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
-                <Route path="/admin/elite" element={<RequireAuth><EliteAdmin /></RequireAuth>} />
-                <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
-                <Route path="/project/new" element={<RequireAuth><NewProject /></RequireAuth>} />
-                <Route path="/project/:projectId" element={<RequireAuth><ProjectDetails /></RequireAuth>} />
+                {/* Workspace: shell mounts once, pages swap in the outlet */}
+                <Route element={<RequireAuth><AppShell /></RequireAuth>}>
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/admin" element={<Admin />} />
+                  <Route path="/admin/elite" element={<EliteAdmin />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/project/new" element={<NewProject />} />
+                  <Route path="/project/:projectId" element={<ProjectDetails />} />
+                  <Route path="/project/:projectId/forms" element={<FormBuilder />} />
+                  <Route path="/project/:projectId/viewer" element={<ProjectViewer />} />
+                </Route>
+                {/* Editor stays full-screen for canvas room */}
                 <Route path="/project/:projectId/editor" element={<RequireAuth><TemplateEditor /></RequireAuth>} />
-                <Route path="/project/:projectId/forms" element={<RequireAuth><FormBuilder /></RequireAuth>} />
-                <Route path="/project/:projectId/viewer" element={<RequireAuth><ProjectViewer /></RequireAuth>} />
 
                 <Route path="*" element={<NotFound />} />
               </Routes>

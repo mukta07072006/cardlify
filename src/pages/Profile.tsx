@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import AppShell from '@/components/AppShell';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { useUserRole } from '@/hooks/useUserRole';
@@ -106,14 +105,14 @@ export default function Profile() {
 
   if (authLoading || roleLoading || loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="h-7 w-7 animate-spin text-foreground/40" />
       </div>
     );
   }
 
   return (
-    <AppShell>
+    <>
 
       <main className="mx-auto max-w-[1150px] px-5 py-12 sm:px-6 lg:py-16">
         <Eyebrow>Account</Eyebrow>
@@ -248,6 +247,6 @@ export default function Profile() {
       </main>
 
       <StudioFooter />
-    </AppShell>
+    </>
   );
 }

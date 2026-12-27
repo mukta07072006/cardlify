@@ -169,7 +169,7 @@ export default function EliteAdmin() {
 
   if (authLoading || roleLoading || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-foreground/40" />
       </div>
     );
@@ -180,49 +180,31 @@ export default function EliteAdmin() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Decorative gradient blur */}
-      <div className="fixed top-0 left-0 w-full h-64 bg-gradient-to-b from-lilac/30 to-transparent pointer-events-none" />
-
-      {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-foreground/10 bg-background/80 backdrop-blur-xl">
-        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-lilac/60 to-lilac/30 border border-rose-100 flex items-center justify-center shadow-sm">
-              <Shield className="w-5 h-5 text-rose-600" />
-            </div>
-            <div>
-              <h1 className="font-serif text-lg font-semibold tracking-wide text-slate-800">
-                Cardlify <span className="text-rose-600">Elite Admin</span>
-              </h1>
-              <p className="text-xs text-rose-400 font-medium uppercase tracking-wider">Subscription Management</p>
-            </div>
+    <main className="mx-auto w-full max-w-[1200px] px-5 py-8 md:px-8 md:py-10">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mono-label text-[10px] text-lime">System control</p>
+            <h1 className="metal-text mt-2 font-display text-4xl font-semibold tracking-tight">Elite Admin</h1>
+            <p className="mt-2 text-sm text-white/50">Subscription management</p>
           </div>
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            onClick={() => navigate('/admin')}
-            className="text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-full px-4"
-          >
-            <Shield className="w-4 h-4 mr-2" />
-            Main Admin
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => navigate('/admin')} className="rounded-full">Main admin</Button>
+            <Button variant="outline" size="sm" onClick={() => navigate('/admin/elite')} className="rounded-full">
+              <Crown className="mr-2 h-4 w-4" /> Elite admin
+            </Button>
+          </div>
         </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="container mx-auto px-6 py-10 relative z-10">
         {/* Elite Duration Management Section */}
         <div className="mb-8">
           <Card className="border-foreground/10 shadow-studio bg-white/[0.05] backdrop-blur-sm">
-            <CardHeader className="bg-gradient-to-r from-amber-50 to-amber-100/30 border-b border-amber-100 px-8 py-6">
+            <CardHeader className="bg-lime/[0.05] border-b border-lime/20 px-8 py-6">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-amber-100 to-amber-50 border border-amber-200 flex items-center justify-center shadow-sm">
-                  <Crown className="w-6 h-6 text-amber-600" />
+                <div className="w-12 h-12 rounded-xl bg-lime/15 border border-lime/30 flex items-center justify-center shadow-sm">
+                  <Crown className="w-6 h-6 text-lime" />
                 </div>
                 <div>
-                  <CardTitle className="text-xl font-serif text-slate-800">Elite Subscription Management</CardTitle>
-                  <CardDescription className="text-slate-500">
+                  <CardTitle className="text-xl font-display tracking-tight text-white">Elite Subscription Management</CardTitle>
+                  <CardDescription className="text-white/55">
                     Set duration for elite subscriptions
                   </CardDescription>
                 </div>
@@ -231,21 +213,21 @@ export default function EliteAdmin() {
             <CardContent className="p-8">
               <div className="flex flex-wrap items-end gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="duration" className="text-amber-700">Duration</Label>
+                  <Label htmlFor="duration" className="text-lime">Duration</Label>
                   <Input
                     id="duration"
                     type="number"
                     min="1"
                     value={selectedDuration}
                     onChange={(e) => setSelectedDuration(parseInt(e.target.value) || 1)}
-                    className="w-32 border-amber-200 focus-visible:ring-amber-500"
+                    className="w-32 border-lime/30 focus-visible:ring-lime"
                     placeholder="Duration"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="unit" className="text-amber-700">Unit</Label>
+                  <Label htmlFor="unit" className="text-lime">Unit</Label>
                   <Select value={durationUnit} onValueChange={(value: 'month' | 'year') => setDurationUnit(value)}>
-                    <SelectTrigger id="unit" className="w-32 border-amber-200 focus:ring-amber-500">
+                    <SelectTrigger id="unit" className="w-32 border-lime/30 focus:ring-lime">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -257,7 +239,7 @@ export default function EliteAdmin() {
                 <Button 
                   onClick={handleSetElite}
                   disabled={!selectedUserId}
-                  className="bg-amber-500 hover:bg-amber-600 text-white rounded-xl shadow-lg shadow-amber-200/50"
+                  className="bg-lime/100 hover:bg-amber-600 text-white rounded-xl shadow-lg shadow-lime-500/20"
                 >
                   <Crown className="w-4 h-4 mr-2" />
                   Set Elite Subscription
@@ -269,33 +251,33 @@ export default function EliteAdmin() {
 
         {/* Users Table */}
         <Card className="border-foreground/10 shadow-studio bg-white/[0.05] backdrop-blur-sm overflow-hidden">
-          <CardHeader className="bg-gradient-to-r from-white to-rose-50/30 border-b border-rose-50 px-8 py-6">
-            <CardTitle className="text-xl font-serif text-slate-800">User Subscription Management</CardTitle>
-            <CardDescription className="text-slate-500">
+          <CardHeader className="bg-white/[0.02] border-b border-white/[0.07] px-8 py-6">
+            <CardTitle className="text-xl font-display tracking-tight text-white">User Subscription Management</CardTitle>
+            <CardDescription className="text-white/55">
               Manage elite subscriptions for all users
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader className="bg-background">
-                <TableRow className="hover:bg-transparent border-rose-100">
-                  <TableHead className="pl-8 text-rose-900/60 font-medium">Name</TableHead>
-                  <TableHead className="text-rose-900/60 font-medium">Email</TableHead>
-                  <TableHead className="text-rose-900/60 font-medium">Projects</TableHead>
-                  <TableHead className="text-rose-900/60 font-medium">Status</TableHead>
-                  <TableHead className="text-rose-900/60 font-medium">Expiry</TableHead>
-                  <TableHead className="text-rose-900/60 font-medium">Actions</TableHead>
+                <TableRow className="hover:bg-transparent border-white/10">
+                  <TableHead className="pl-8 text-white/45 font-medium">Name</TableHead>
+                  <TableHead className="text-white/45 font-medium">Email</TableHead>
+                  <TableHead className="text-white/45 font-medium">Projects</TableHead>
+                  <TableHead className="text-white/45 font-medium">Status</TableHead>
+                  <TableHead className="text-white/45 font-medium">Expiry</TableHead>
+                  <TableHead className="text-white/45 font-medium">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {users.map((u) => (
-                  <TableRow key={u.user_id} className="hover:bg-rose-50/40 border-rose-50 transition-colors">
-                    <TableCell className="pl-8 font-medium text-slate-700">{u.name}</TableCell>
-                    <TableCell className="text-slate-500">{u.email}</TableCell>
+                  <TableRow key={u.user_id} className="hover:bg-white/[0.03] border-white/[0.07] transition-colors">
+                    <TableCell className="pl-8 font-medium text-white/90">{u.name}</TableCell>
+                    <TableCell className="text-white/55">{u.email}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-rose-600">{u.project_count}</span>
-                        <span className="text-xs text-slate-400">projects</span>
+                        <span className="font-semibold text-lime">{u.project_count}</span>
+                        <span className="text-xs text-white/40">projects</span>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -303,19 +285,19 @@ export default function EliteAdmin() {
                         variant="outline"
                         className={`rounded-full px-3 py-0.5 border-0 font-normal ${
                           u.subscription_tier === 'elite' 
-                            ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' 
+                            ? 'bg-lime/10 text-lime ring-1 ring-lime/40' 
                             : 'bg-white/[0.06] text-foreground/60'
                         }`}
                       >
                         {u.subscription_tier === 'elite' ? (
-                          <><Crown className="w-3 h-3 mr-1.5 fill-amber-200" /> Elite Member</>
+                          <><Crown className="w-3 h-3 mr-1.5 fill-lime/40" /> Elite Member</>
                         ) : 'Free Tier'}
                       </Badge>
                     </TableCell>
                     <TableCell>
                       {u.subscription_tier === 'elite' && u.elite_expiry_date ? (
                         <div className="flex items-center gap-1 text-xs">
-                          <Clock className="w-3 h-3 text-amber-500" />
+                          <Clock className="w-3 h-3 text-lime/80" />
                           {new Date(u.elite_expiry_date).toLocaleDateString()}
                         </div>
                       ) : '-'}
@@ -327,7 +309,7 @@ export default function EliteAdmin() {
                             variant="outline"
                             size="sm"
                             onClick={() => removeEliteSubscription(u.user_id)}
-                            className="rounded-full text-xs font-medium border-rose-200 text-rose-700 hover:bg-rose-50"
+                            className="rounded-full text-xs font-medium border-white/15 text-lime hover:bg-lime/10"
                           >
                             <X className="w-3 h-3 mr-1" />
                             Remove Elite
@@ -341,7 +323,7 @@ export default function EliteAdmin() {
                               setSelectedDuration(1);
                               setDurationUnit('month');
                             }}
-                            className="rounded-full text-xs font-medium border-white/15 text-foreground/60 hover:bg-white/[0.06] hover:text-rose-600"
+                            className="rounded-full text-xs font-medium border-white/15 text-foreground/60 hover:bg-white/[0.06] hover:text-lime"
                           >
                             <Crown className="w-3 h-3 mr-1" />
                             Set Elite
@@ -355,7 +337,6 @@ export default function EliteAdmin() {
             </Table>
           </CardContent>
         </Card>
-      </main>
-    </div>
+    </main>
   );
 }

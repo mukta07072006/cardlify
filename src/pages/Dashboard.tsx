@@ -4,7 +4,6 @@ import { useAuth } from '@/lib/auth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import AppShell from '@/components/AppShell';
 import { toast } from 'sonner';
 import {
   Plus,
@@ -108,14 +107,14 @@ export default function Dashboard() {
 
   if (authLoading || roleLoading || loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="h-7 w-7 animate-spin text-foreground/40" />
       </div>
     );
   }
 
   return (
-    <AppShell>
+    <>
       <main className="mx-auto max-w-[1400px] px-5 pt-12 sm:px-6 lg:pt-16">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
@@ -344,6 +343,6 @@ export default function Dashboard() {
           )}
         </div>
       </main>
-    </AppShell>
+    </>
   );
 }
