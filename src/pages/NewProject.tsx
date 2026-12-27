@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import AppShell from '@/components/AppShell';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
@@ -145,7 +144,7 @@ export default function NewProject() {
   };
 
   return (
-    <AppShell>
+    <>
 
       <main className="mx-auto max-w-[900px] px-5 py-12 sm:px-6 lg:py-16">
         <Link
@@ -312,6 +311,6 @@ export default function NewProject() {
       </main>
 
       <StudioFooter />
-    </AppShell>
+    </>
   );
 }

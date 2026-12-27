@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import AppShell from '@/components/AppShell';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
@@ -557,7 +556,7 @@ export default function FormBuilder() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="h-7 w-7 animate-spin text-foreground/40" />
       </div>
     );
@@ -573,7 +572,7 @@ export default function FormBuilder() {
     (limitValue !== null && Number.isFinite(limitValue) && submissionCount >= limitValue);
 
   return (
-    <AppShell>
+    <>
       <header className="sticky top-16 z-40 border-b border-foreground/10 bg-background/80 backdrop-blur-xl lg:top-0">
         <div className="mx-auto flex h-[76px] max-w-[1100px] items-center justify-between gap-4 px-5 sm:px-6">
           <div className="flex min-w-0 items-center gap-4">
@@ -1022,6 +1021,6 @@ export default function FormBuilder() {
         </div>
       </main>
 
-    </AppShell>
+    </>
   );
 }

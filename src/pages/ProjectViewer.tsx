@@ -172,7 +172,7 @@ export default function ProjectViewer() {
 
   if (authLoading || (user && loading)) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="h-7 w-7 animate-spin text-foreground/40" />
       </div>
     );
@@ -180,7 +180,7 @@ export default function ProjectViewer() {
 
   if (!user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <div className="flex min-h-[60vh] items-center justify-center p-4">
         <div className="surface w-full max-w-md p-8 text-center">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-secondary">
             <Lock className="h-6 w-6 text-foreground/40" />
@@ -206,7 +206,7 @@ export default function ProjectViewer() {
 
   if (access === 'denied' || !project) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <div className="flex min-h-[60vh] items-center justify-center p-4">
         <div className="surface w-full max-w-md p-8 text-center">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-secondary">
             <AlertCircle className="h-6 w-6 text-foreground/40" />
