@@ -11,7 +11,7 @@ import { ImageCropper, type CropResult } from '@/components/ImageCropper';
 import { RichText } from '@/components/RichText';
 import { toast } from 'sonner';
 import { extractProjectId } from '@/lib/urlUtils';
-import { createSerialCode, EMAIL_PATTERN } from '@/lib/email';
+import { createSerialCode, EMAIL_PATTERN, isSerialField, SERIAL_FIELD_NAME } from '@/lib/email';
 import {
   closedReasonMessage,
   closedReasonOf,
@@ -324,7 +324,7 @@ export default function SubmissionForm() {
     setCropOpen(false);
   };
 
-  const generateCard = async (photoUrl: string): Promise<string> => {
+  const generateCard = async (photoUrl: string, serialCode?: string | null): Promise<string> => {
     return new Promise((resolve, reject) => {
       const canvas = canvasRef.current;
       if (!canvas || !project) {
@@ -519,7 +519,7 @@ export default function SubmissionForm() {
             }
 
             // Draw text
-            const text = formData[field.field_name] || '';
+            const text = isSerialField(field) ? (serialCode ?? '') : formData[field.field_name] || '';
             if (text) {
               ctx.save();
               // Disable shadow for text (or keep it if you want shadowed text)
@@ -677,7 +677,7 @@ export default function SubmissionForm() {
     }
 
     // Validate text fields
-    const textFields = needsCard ? fields.filter(f => f.field_type === 'text') : [];
+    const textFields = needsCard ? fields.filter(f => f.field_type === 'text' && !isSerialField(f)) : [];
     for (const field of textFields) {
       if (!formData[field.field_name]?.trim()) {
         toast.error(`Please fill in ${field.field_name}`);
@@ -703,12 +703,17 @@ export default function SubmissionForm() {
       // The participant photo is used only to draw the card in this
       // browser (local data URL). Nothing is uploaded.
       await new Promise(resolve => setTimeout(resolve, 500));
-      const cardUrl = needsCard ? await generateCard(photoPreview ?? '') : null;
+      const projectTitle = project!.form_title?.trim() || project!.project_name;
+      const hasSerialField = needsCard && fields.some(isSerialField);
+      const serialCode =
+        notificationsEnabled || hasSerialField ? createSerialCode(projectTitle) : null;
+      const cardUrl = needsCard ? await generateCard(photoPreview ?? '', serialCode) : null;
 
       // Merge card layout answers with form answers into flat, export-friendly values
       const mergedAnswers: Record<string, string> = {};
       [formData, answers].forEach((source) => {
         Object.entries(source).forEach(([key, value]) => {
+          if (key === SERIAL_FIELD_NAME) return;
           mergedAnswers[key] = Array.isArray(value) ? value.join(', ') : value;
         });
       });
@@ -724,8 +729,6 @@ export default function SubmissionForm() {
         ) ?? '';
       }
 
-      const projectTitle = project!.form_title?.trim() || project!.project_name;
-      const serialCode = notificationsEnabled ? createSerialCode(projectTitle) : null;
       const submissionId = crypto.randomUUID();
 
       const nameQuestion = formQuestions.find((question) => /name/i.test(question.label));
@@ -799,6 +802,7 @@ export default function SubmissionForm() {
         }
       }
 
+      if (serialCode && hasSerialField) setSubmittedSerialCode(serialCode);
       setGeneratedCardUrl(cardUrl);
       setSubmitted(true);
       toast.success(cardUrl ? 'Your card has been generated!' : 'Your response has been recorded!');
@@ -838,7 +842,7 @@ export default function SubmissionForm() {
       fields.some((field) => field.field_type === 'text' && /e-?mail/i.test(field.field_name)));
   const needsNotificationEmail = notificationsEnabled && !hasEmailQuestion;
 
-  const cardTextFields = needsCard ? fields.filter((f) => f.field_type === 'text') : [];
+  const cardTextFields = needsCard ? fields.filter((f) => f.field_type === 'text' && !isSerialField(f)) : [];
   const needsPhoto = needsCard && fields.some((f) => f.field_type === 'photo');
   const photoRequired = project?.photo_required !== false;
   const questionCount =
@@ -961,14 +965,16 @@ export default function SubmissionForm() {
           {submittedSerialCode && (
             <div className="mt-7 w-full max-w-md rounded-2xl border border-foreground/10 bg-white/[0.05] px-6 py-5 text-center">
               <p className="mono-label text-[9px] text-foreground/40">
-                Sent to {submittedEmail}
+                {submittedEmail ? `Sent to ${submittedEmail}` : 'Printed on your card'}
               </p>
               <p className="mt-2 text-xs text-foreground/50">Your serial code</p>
               <p className="mt-1 font-mono text-lg font-semibold tracking-[0.24em] text-foreground">
                 {submittedSerialCode}
               </p>
               <p className="mt-2 text-[11px] text-foreground/40">
-                Keep it for your records — it's in the email too.
+                {submittedEmail
+                  ? "Keep it for your records — it's in the email too."
+                  : 'Keep it for your records.'}
               </p>
             </div>
           )}

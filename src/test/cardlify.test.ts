@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildCsv, csvCell } from "@/lib/csv";
 import { emptyAnswer, isAnswerEmpty, normalizeFormField } from "@/lib/forms";
 import { closedReasonOf, parseAvailability, spotsLeft } from "@/lib/formWindow";
-import { createSerialCode, EMAIL_PATTERN } from "@/lib/email";
+import { createSerialCode, EMAIL_PATTERN, isSerialField, SERIAL_FIELD_NAME } from "@/lib/email";
 import { extractProjectId, generateProjectSlug } from "@/lib/urlUtils";
 
 describe("csv export", () => {
@@ -62,6 +62,11 @@ describe("serial codes and email", () => {
   it("builds a prefixed serial from the project title", () => {
     expect(createSerialCode("Annual Design Summit")).toMatch(/^ADS-[A-Z2-9]{4}$/);
     expect(createSerialCode("Workshop")).toMatch(/^WORKS-[A-Z2-9]{4}$/);
+  });
+  it("recognises the serial chip field", () => {
+    expect(isSerialField({ field_type: "text", field_name: SERIAL_FIELD_NAME })).toBe(true);
+    expect(isSerialField({ field_type: "text", field_name: "Name" })).toBe(false);
+    expect(isSerialField({ field_type: "photo", field_name: SERIAL_FIELD_NAME })).toBe(false);
   });
   it("validates emails", () => {
     expect(EMAIL_PATTERN.test("a@b.co")).toBe(true);

@@ -5,6 +5,7 @@ import { useUserRole } from '@/hooks/useUserRole';
 import { supabase } from '@/integrations/supabase/client';
 import { CARD_FONTS as PREMIUM_FONTS, loadCardFonts } from '@/lib/cardFonts';
 import { clamp, normalizeGeometry } from '@/lib/cardGeometry';
+import { SERIAL_FIELD_NAME, isSerialField } from '@/lib/email';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -47,7 +48,8 @@ import {
   Palette,
   Layout,
   Eye,
-  EyeOff
+  EyeOff,
+  Hash
 } from 'lucide-react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
@@ -213,7 +215,7 @@ const FieldOverlay = memo(({
               textOverflow: 'ellipsis'
             }}
           >
-            {field.field_name || 'Text'}
+            {isSerialField(field) ? 'EVENT-7K2P9' : field.field_name || 'Text'}
           </div>
         )}
       </div>
@@ -579,14 +581,22 @@ export default function TemplateEditor() {
     return true;
   }, [canEditTemplate]);
 
-  const addField = useCallback((type: 'photo' | 'text') => {
+  const addField = useCallback((type: 'photo' | 'text' | 'serial') => {
+    if (type === 'serial') {
+      const existing = fields.find(isSerialField);
+      if (existing) {
+        setSelectedField(existing.id);
+        toast.info('Serial code is already on this card — one per card.');
+        return;
+      }
+    }
     if (!handleEditRestriction()) return;
 
     const maxZIndex = fields.reduce((max, f) => Math.max(max, f.z_index || 1), 0);
     const newField: Field = {
       id: `temp-${Date.now()}`,
-      field_type: type,
-      field_name: (() => {
+      field_type: type === 'serial' ? 'text' : type,
+      field_name: type === 'serial' ? SERIAL_FIELD_NAME : (() => {
         const base = type === 'photo' ? 'Photo' : 'Text';
         let n = fields.filter(f => f.field_type === type).length + 1;
         while (fields.some(f => f.field_name === `${base} ${n}`)) n += 1;
@@ -594,12 +604,12 @@ export default function TemplateEditor() {
       })(),
       x_position: 8 + (fields.length % 5) * 4,
       y_position: 8 + (fields.length % 5) * 4,
-      width: type === 'photo' ? 25 : 30,
-      height: type === 'photo' ? 25 : 10,
+      width: type === 'photo' ? 25 : type === 'serial' ? 26 : 30,
+      height: type === 'photo' ? 25 : type === 'serial' ? 7 : 10,
       font_size: 16,
       font_color: '#000000',
-      font_family: 'Inter',
-      font_weight: 400,
+      font_family: type === 'serial' ? 'JetBrains Mono' : 'Inter',
+      font_weight: type === 'serial' ? 600 : 400,
       font_bold: false,
       font_italic: false,
       text_align: 'left',
@@ -614,7 +624,7 @@ export default function TemplateEditor() {
       shadow_enabled: false,
       shadow_blur: 4,
       shadow_color: '#000000',
-      letter_spacing: 0,
+      letter_spacing: type === 'serial' ? 1.5 : 0,
       line_height: 1.5,
       z_index: maxZIndex + 1,
     };
@@ -672,6 +682,10 @@ export default function TemplateEditor() {
     
     const field = fields.find(f => f.id === selectedField);
     if (!field) return;
+    if (isSerialField(field)) {
+      toast.info('One serial code per card.');
+      return;
+    }
 
     const maxZIndex = fields.reduce((max, f) => Math.max(max, f.z_index || 1), 0);
     const newField = {
@@ -985,6 +999,20 @@ export default function TemplateEditor() {
 
           {/* Basic Tab */}
           <TabsContent value="basic" className="space-y-4 mt-4">
+            {isSerialField(selectedFieldData) ? (
+              <div className="glass-card space-y-1.5 rounded-2xl p-4">
+                <p className="flex items-center gap-2 text-sm font-semibold text-lime">
+                  <Hash className="h-4 w-4" /> Serial code
+                </p>
+                <p className="font-mono text-xs text-white/60">{SERIAL_FIELD_NAME}</p>
+                <p className="text-xs leading-relaxed text-white/50">
+                  Every participant gets their own code stamped here automatically —
+                  the same code stored with their submission and sent in their
+                  confirmation email. Style it like any text: font, size, colour,
+                  alignment in the Style tab.
+                </p>
+              </div>
+            ) : (
             <div className="space-y-2">
               <Label className="text-sm font-semibold">Field Name</Label>
               <Input
@@ -993,6 +1021,7 @@ export default function TemplateEditor() {
                 className="h-10 md:h-9"
               />
             </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
@@ -1464,6 +1493,18 @@ export default function TemplateEditor() {
                           <Image className="w-4 h-4" />
                           Add Photo Field
                         </Button>
+                        <Button
+                          onClick={() => {
+                            addField('serial');
+                            setIsSidebarOpen(false);
+                          }}
+                          variant="outline"
+                          className="w-full justify-start gap-2 h-11 border-lime/40 text-lime hover:bg-lime/10"
+                        >
+                          <Hash className="w-4 h-4" />
+                          Serial Code
+                          <span className="ml-auto font-mono text-[10px] opacity-70">{SERIAL_FIELD_NAME}</span>
+                        </Button>
                       </CardContent>
                     </Card>
 
@@ -1499,10 +1540,12 @@ export default function TemplateEditor() {
                                 <div className="flex items-center gap-2 flex-1 min-w-0">
                                   {field.field_type === 'photo' ? (
                                     <Image className="w-4 h-4 flex-shrink-0" />
+                                  ) : isSerialField(field) ? (
+                                    <Hash className="w-4 h-4 flex-shrink-0" />
                                   ) : (
                                     <Type className="w-4 h-4 flex-shrink-0" />
                                   )}
-                                  <span className="truncate">{field.field_name}</span>
+                                  <span className="truncate">{isSerialField(field) ? 'Serial code' : field.field_name}</span>
                                 </div>
                                 <GripVertical className="w-4 h-4 flex-shrink-0 opacity-50" />
                               </button>
@@ -1681,6 +1724,19 @@ export default function TemplateEditor() {
                   <Image className="w-4 h-4" />
                   Add Photo Field
                 </Button>
+                <Button
+                  onClick={() => addField('serial')}
+                  variant="outline"
+                  disabled={!canEditTemplate}
+                  className="w-full justify-start gap-2 border-lime/40 text-lime transition-colors hover:bg-lime/10"
+                >
+                  <Hash className="w-4 h-4" />
+                  Serial Code
+                  <span className="ml-auto font-mono text-[10px] opacity-70">{SERIAL_FIELD_NAME}</span>
+                </Button>
+                <p className="px-1 pt-1 text-[11px] leading-relaxed text-muted-foreground">
+                  Stamps each participant's unique serial code on their card.
+                </p>
               </CardContent>
             </Card>
 
