@@ -180,7 +180,7 @@ export default function NewProject() {
                 value={projectName}
                 onChange={(e) => setProjectName(e.target.value)}
                 disabled={loading}
-                className="h-12 rounded-xl border-foreground/15 bg-white/70 text-base"
+                className="h-12 rounded-xl border-foreground/15 bg-white/[0.05] text-base"
               />
               {projectName.trim() && (
                 <p className="pt-1 text-xs text-foreground/40">
@@ -207,13 +207,13 @@ export default function NewProject() {
                         'rounded-2xl border p-5 text-left transition',
                         active
                           ? 'border-foreground/70 bg-lime/25 shadow-[0_1px_0_rgba(0,0,0,0.04)]'
-                          : 'border-foreground/12 bg-background/40 hover:border-foreground/30 hover:bg-white/60',
+                          : 'border-foreground/12 bg-background/40 hover:border-foreground/30 hover:bg-white/[0.05]',
                       )}
                     >
                       <div
                         className={cn(
                           'grid h-10 w-10 place-items-center rounded-xl',
-                          active ? 'bg-foreground text-lime' : 'bg-secondary text-foreground/50',
+                          active ? 'bg-lime text-black' : 'bg-secondary text-foreground/50',
                         )}
                       >
                         <Icon className="h-4 w-4" />
@@ -257,7 +257,7 @@ export default function NewProject() {
                   </div>
                 </div>
               ) : (
-                <label className="group block cursor-pointer rounded-2xl border border-dashed border-foreground/20 bg-background/40 px-6 py-10 text-center transition hover:border-foreground/40 hover:bg-white/60">
+                <label className="group block cursor-pointer rounded-2xl border border-dashed border-foreground/20 bg-background/40 px-6 py-10 text-center transition hover:border-foreground/40 hover:bg-white/[0.05]">
                   <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-lilac/70">
                     <Image className="h-5 w-5 text-foreground/60" />
                   </div>

@@ -268,12 +268,12 @@ export default function ProjectViewer() {
               stay with the organiser.
             </p>
           </div>
-          <span className="mono-label inline-flex w-fit items-center gap-1.5 rounded-full border border-foreground/15 bg-white/60 px-3 py-1.5 text-[9px] text-foreground/50">
+          <span className="mono-label inline-flex w-fit items-center gap-1.5 rounded-full border border-foreground/15 bg-white/[0.05] px-3 py-1.5 text-[9px] text-foreground/50">
             <Lock className="h-2.5 w-2.5" /> View + export only
           </span>
         </div>
 
-        <div className="flex items-center gap-3 rounded-[1.75rem] border border-foreground/10 bg-white/60 px-6 py-5">
+        <div className="flex items-center gap-3 rounded-[1.75rem] border border-foreground/10 bg-white/[0.05] px-6 py-5">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-secondary">
             <Users className="h-4 w-4 text-foreground/50" />
           </span>
@@ -285,7 +285,7 @@ export default function ProjectViewer() {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-white/60">
+        <div className="overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-white/[0.05]">
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
@@ -319,7 +319,7 @@ export default function ProjectViewer() {
                   rows.map((row) => (
                     <TableRow
                       key={row.id}
-                      className="border-b border-foreground/[0.07] transition-colors hover:bg-white/70"
+                      className="border-b border-foreground/[0.07] transition-colors hover:bg-white/[0.05]"
                     >
                       {columns.map((column) => (
                         <TableCell

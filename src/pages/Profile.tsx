@@ -128,8 +128,8 @@ export default function Profile() {
           <div
             className={`flex flex-col rounded-[1.75rem] border p-7 ${
               isElite
-                ? 'border-foreground/15 bg-foreground text-paper'
-                : 'border-foreground/10 bg-white/60'
+                ? 'border-foreground/15 bg-lime text-black'
+                : 'border-foreground/10 bg-white/[0.05]'
             }`}
           >
             <div className="flex items-center justify-between">
@@ -188,7 +188,7 @@ export default function Profile() {
                     id="name"
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    className="h-12 rounded-xl border-foreground/15 bg-white/70 pl-11"
+                    className="h-12 rounded-xl border-foreground/15 bg-white/[0.05] pl-11"
                   />
                 </div>
                 <Button

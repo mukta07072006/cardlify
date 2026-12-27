@@ -937,7 +937,7 @@ export default function SubmissionForm() {
             <CheckCircle className="h-9 w-9 text-foreground" strokeWidth={1.75} />
           </div>
 
-          <span className="mono-label mt-7 inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-white/60 px-3 py-1.5 text-[9px] text-foreground/45">
+          <span className="mono-label mt-7 inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-white/[0.05] px-3 py-1.5 text-[9px] text-foreground/45">
             {generatedCardUrl ? 'Card ready' : 'Response recorded'}
           </span>
 
@@ -959,7 +959,7 @@ export default function SubmissionForm() {
           </p>
 
           {submittedSerialCode && (
-            <div className="mt-7 w-full max-w-md rounded-2xl border border-foreground/10 bg-white/70 px-6 py-5 text-center">
+            <div className="mt-7 w-full max-w-md rounded-2xl border border-foreground/10 bg-white/[0.05] px-6 py-5 text-center">
               <p className="mono-label text-[9px] text-foreground/40">
                 Sent to {submittedEmail}
               </p>
@@ -974,14 +974,14 @@ export default function SubmissionForm() {
           )}
 
           {emailFailed && (
-            <p className="mt-7 max-w-md rounded-2xl border border-foreground/10 bg-white/60 px-4 py-3 text-center text-xs leading-relaxed text-foreground/50">
+            <p className="mt-7 max-w-md rounded-2xl border border-foreground/10 bg-white/[0.05] px-4 py-3 text-center text-xs leading-relaxed text-foreground/50">
               Your answers were saved, but the confirmation email could not be sent.
             </p>
           )}
 
           {generatedCardUrl && (
             <>
-              <div className="mt-9 w-full max-w-md overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-white/70 p-3 shadow-[0_30px_80px_-50px_hsl(var(--ink))]">
+              <div className="mt-9 w-full max-w-md overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-white/[0.05] p-3 shadow-[0_30px_80px_-50px_hsl(var(--ink))]">
                 <img
                   src={generatedCardUrl}
                   alt="Generated card"
@@ -1020,7 +1020,7 @@ export default function SubmissionForm() {
 
       <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
         {headerImageUrl && (
-          <div className="overflow-hidden rounded-[2rem] border border-foreground/10 bg-white/50 shadow-[0_24px_70px_-56px_hsl(var(--ink))]">
+          <div className="overflow-hidden rounded-[2rem] border border-foreground/10 bg-white/[0.05] shadow-[0_24px_70px_-56px_hsl(var(--ink))]">
             <img
               src={headerImageUrl}
               alt={`${displayTitle} header`}
@@ -1035,7 +1035,7 @@ export default function SubmissionForm() {
           }`}
         >
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <span className="mono-label inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-white/50 px-3 py-1.5 text-[9px] text-foreground/50">
+            <span className="mono-label inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-white/[0.05] px-3 py-1.5 text-[9px] text-foreground/50">
               {project.project_name}
               <span className="h-1 w-1 rounded-full bg-foreground/25" />
               {needsCard ? (formQuestions.length ? 'form + card' : 'card pickup') : 'form'}
@@ -1099,7 +1099,7 @@ export default function SubmissionForm() {
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               {needsPhoto && (
-                <div className="rounded-2xl border border-foreground/10 bg-white/55 p-4 transition focus-within:border-foreground/25 focus-within:bg-white/80 sm:p-5">
+                <div className="rounded-2xl border border-foreground/10 bg-white/55 p-4 transition focus-within:border-foreground/25 focus-within:bg-white/[0.05] sm:p-5">
                   <Label className="flex items-start gap-2.5 text-sm font-medium leading-snug tracking-tight text-foreground">
                     <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-foreground/[0.06] text-[10px] font-medium text-foreground/50">
                       01
@@ -1118,7 +1118,7 @@ export default function SubmissionForm() {
 
                   <div className="mt-3">
                     {photoPreview ? (
-                      <div className="flex items-center gap-4 rounded-2xl border border-foreground/10 bg-white/70 p-3">
+                      <div className="flex items-center gap-4 rounded-2xl border border-foreground/10 bg-white/[0.05] p-3">
                         <img
                           src={photoPreview}
                           alt="Your photo preview"
@@ -1161,7 +1161,7 @@ export default function SubmissionForm() {
                       <label
                         className={`flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed px-4 py-5 transition ${
                           isFullyLoaded
-                            ? 'border-foreground/20 bg-background/40 hover:border-foreground/40 hover:bg-white/70'
+                            ? 'border-foreground/20 bg-background/40 hover:border-foreground/40 hover:bg-white/[0.05]'
                             : 'cursor-not-allowed border-foreground/10 bg-background/30 opacity-60'
                         }`}
                       >
@@ -1207,7 +1207,7 @@ export default function SubmissionForm() {
               {cardTextFields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="rounded-2xl border border-foreground/10 bg-white/55 p-4 transition focus-within:border-foreground/25 focus-within:bg-white/80 sm:p-5"
+                  className="rounded-2xl border border-foreground/10 bg-white/55 p-4 transition focus-within:border-foreground/25 focus-within:bg-white/[0.05] sm:p-5"
                 >
                   <Label
                     htmlFor={field.id}
@@ -1233,7 +1233,7 @@ export default function SubmissionForm() {
                       })
                     }
                     maxLength={100}
-                    className="mt-3 h-12 rounded-xl border-foreground/15 bg-white/80 transition placeholder:text-foreground/30 focus-visible:ring-4 focus-visible:ring-lilac/50"
+                    className="mt-3 h-12 rounded-xl border-foreground/15 bg-white/[0.05] transition placeholder:text-foreground/30 focus-visible:ring-4 focus-visible:ring-lilac/50"
                     disabled={!isFullyLoaded}
                   />
                 </div>
@@ -1247,7 +1247,7 @@ export default function SubmissionForm() {
                 return (
                   <div
                     key={question.id}
-                    className="rounded-2xl border border-foreground/10 bg-white/55 p-4 transition focus-within:border-foreground/25 focus-within:bg-white/80 sm:p-5"
+                    className="rounded-2xl border border-foreground/10 bg-white/55 p-4 transition focus-within:border-foreground/25 focus-within:bg-white/[0.05] sm:p-5"
                   >
                     <Label
                       htmlFor={`q-${question.id}`}
@@ -1280,7 +1280,7 @@ export default function SubmissionForm() {
                         placeholder={question.placeholder || undefined}
                         value={typeof value === 'string' ? value : ''}
                         onChange={(e) => update(e.target.value)}
-                        className="mt-3 h-12 rounded-xl border-foreground/15 bg-white/80 transition placeholder:text-foreground/30 focus-visible:ring-4 focus-visible:ring-lilac/50"
+                        className="mt-3 h-12 rounded-xl border-foreground/15 bg-white/[0.05] transition placeholder:text-foreground/30 focus-visible:ring-4 focus-visible:ring-lilac/50"
                         disabled={!isFullyLoaded}
                       />
                     )}
@@ -1292,7 +1292,7 @@ export default function SubmissionForm() {
                         placeholder={question.placeholder || undefined}
                         value={typeof value === 'string' ? value : ''}
                         onChange={(e) => update(e.target.value)}
-                        className="mt-3 w-full rounded-2xl border border-foreground/15 bg-white/80 px-4 py-3 text-sm outline-none transition placeholder:text-foreground/30 focus:border-foreground/30 focus:ring-4 focus:ring-lilac/50"
+                        className="mt-3 w-full rounded-2xl border border-foreground/15 bg-white/[0.05] px-4 py-3 text-sm outline-none transition placeholder:text-foreground/30 focus:border-foreground/30 focus:ring-4 focus:ring-lilac/50"
                         disabled={!isFullyLoaded}
                       />
                     )}
@@ -1302,7 +1302,7 @@ export default function SubmissionForm() {
                         id={`q-${question.id}`}
                         value={typeof value === 'string' ? value : ''}
                         onChange={(e) => update(e.target.value)}
-                        className="mt-3 h-12 w-full rounded-xl border border-foreground/15 bg-white/80 px-3 text-sm outline-none transition focus:border-foreground/30 focus:ring-4 focus:ring-lilac/50"
+                        className="mt-3 h-12 w-full rounded-xl border border-foreground/15 bg-white/[0.05] px-3 text-sm outline-none transition focus:border-foreground/30 focus:ring-4 focus:ring-lilac/50"
                         disabled={!isFullyLoaded}
                       >
                         <option value="">Choose an option…</option>
@@ -1319,7 +1319,7 @@ export default function SubmissionForm() {
                         {question.options.map((option) => (
                           <label
                             key={option}
-                            className="flex cursor-pointer items-center gap-3 rounded-xl border border-foreground/10 bg-white/60 px-4 py-3 text-sm transition hover:border-foreground/25 hover:bg-white has-[:checked]:border-foreground/40 has-[:checked]:bg-white has-[:checked]:shadow-sm"
+                            className="flex cursor-pointer items-center gap-3 rounded-xl border border-foreground/10 bg-white/[0.05] px-4 py-3 text-sm transition hover:border-foreground/25 hover:bg-[#0e1a09] has-[:checked]:border-foreground/40 has-[:checked]:bg-[#0e1a09] has-[:checked]:shadow-sm"
                           >
                             <input
                               type="radio"
@@ -1341,7 +1341,7 @@ export default function SubmissionForm() {
                           return (
                             <label
                               key={option}
-                              className="flex cursor-pointer items-center gap-3 rounded-xl border border-foreground/10 bg-white/60 px-4 py-3 text-sm transition hover:border-foreground/25 hover:bg-white has-[:checked]:border-foreground/40 has-[:checked]:bg-white has-[:checked]:shadow-sm"
+                              className="flex cursor-pointer items-center gap-3 rounded-xl border border-foreground/10 bg-white/[0.05] px-4 py-3 text-sm transition hover:border-foreground/25 hover:bg-[#0e1a09] has-[:checked]:border-foreground/40 has-[:checked]:bg-[#0e1a09] has-[:checked]:shadow-sm"
                             >
                               <input
                                 type="checkbox"
@@ -1384,7 +1384,7 @@ export default function SubmissionForm() {
                     onChange={(event) => setNotificationEmail(event.target.value)}
                     placeholder="you@example.com"
                     autoComplete="email"
-                    className="mt-3 h-12 rounded-xl border-foreground/15 bg-white/80"
+                    className="mt-3 h-12 rounded-xl border-foreground/15 bg-white/[0.05]"
                   />
                 </div>
               )}

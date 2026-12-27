@@ -73,7 +73,7 @@ export default function Templates() {
               and adjust the fields in the editor.
             </p>
           </div>
-          <div className="flex items-center gap-2 rounded-full border border-foreground/10 bg-white/60 px-4 py-2">
+          <div className="flex items-center gap-2 rounded-full border border-foreground/10 bg-white/[0.05] px-4 py-2">
             <Sparkles className="h-3.5 w-3.5" />
             <span className="mono-label text-[10px] text-foreground/50">
               {templates.length} templates in the library
@@ -88,7 +88,7 @@ export default function Templates() {
               onClick={() => setSelectedCategory(category)}
               className={`rounded-full border px-4 py-2 text-[13px] font-medium transition ${
                 selectedCategory === category
-                  ? 'border-foreground bg-foreground text-paper'
+                  ? 'border-lime bg-lime text-black'
                   : 'border-foreground/15 text-foreground/60 hover:border-foreground/40 hover:text-foreground'
               }`}
             >
@@ -103,12 +103,12 @@ export default function Templates() {
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="aspect-[4/5] animate-pulse rounded-[1.75rem] border border-foreground/10 bg-white/40"
+                  className="aspect-[4/5] animate-pulse rounded-[1.75rem] border border-foreground/10 bg-white/[0.04]"
                 />
               ))}
             </div>
           ) : filteredTemplates.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-[2rem] border border-dashed border-foreground/20 bg-white/40 px-6 py-24 text-center">
+            <div className="flex flex-col items-center justify-center rounded-[2rem] border border-dashed border-foreground/20 bg-white/[0.04] px-6 py-24 text-center">
               <LayoutTemplate className="h-8 w-8 text-foreground/25" />
               <h2 className="display-md mt-5">Nothing in this category yet</h2>
               <p className="mt-3 max-w-sm text-sm text-foreground/50">
@@ -125,7 +125,7 @@ export default function Templates() {
                   as="article"
                   key={template.id}
                   delay={(index % 3) * 100}
-                  className="hover-lift group flex flex-col overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-white/60"
+                  className="hover-lift group flex flex-col overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-white/[0.05]"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-secondary">
                     <img
@@ -133,7 +133,7 @@ export default function Templates() {
                       alt={template.name}
                       className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
                     />
-                    <span className="mono-label absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1.5 text-[9px] text-foreground/60 backdrop-blur">
+                    <span className="mono-label absolute left-4 top-4 rounded-full bg-black/55 text-white px-3 py-1.5 text-[9px] text-foreground/60 backdrop-blur">
                       {template.category}
                     </span>
                   </div>
@@ -197,7 +197,7 @@ export default function Templates() {
               ].map((item) => (
                 <div
                   key={item.label}
-                  className="flex items-center gap-3 rounded-2xl border border-foreground/10 bg-white/60 px-5 py-4"
+                  className="flex items-center gap-3 rounded-2xl border border-foreground/10 bg-white/[0.05] px-5 py-4"
                 >
                   <item.icon className="h-4 w-4 text-foreground/50" />
                   <span className="text-sm text-foreground/70">{item.label}</span>

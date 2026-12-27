@@ -155,7 +155,7 @@ export default function Auth() {
                   }}
                   className={`flex-1 rounded-full px-4 py-2 text-sm font-medium transition ${
                     isLogin === tab.value
-                      ? 'bg-foreground text-paper'
+                      ? 'bg-lime text-black'
                       : 'text-foreground/55 hover:text-foreground'
                   }`}
                 >
@@ -188,7 +188,7 @@ export default function Auth() {
                       placeholder="Ayesha Rahman"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="h-12 rounded-xl border-foreground/15 bg-white/70 pl-11"
+                      className="h-12 rounded-xl border-foreground/15 bg-white/[0.05] pl-11"
                     />
                   </div>
                   {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
@@ -207,7 +207,7 @@ export default function Auth() {
                     placeholder="you@studio.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-12 rounded-xl border-foreground/15 bg-white/70 pl-11"
+                    className="h-12 rounded-xl border-foreground/15 bg-white/[0.05] pl-11"
                   />
                 </div>
                 {errors.email && <p className="text-xs text-destructive">{errors.email}</p>}
@@ -230,7 +230,7 @@ export default function Auth() {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="h-12 rounded-xl border-foreground/15 bg-white/70 pl-11"
+                    className="h-12 rounded-xl border-foreground/15 bg-white/[0.05] pl-11"
                   />
                 </div>
                 {errors.password && <p className="text-xs text-destructive">{errors.password}</p>}

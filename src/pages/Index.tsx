@@ -151,7 +151,7 @@ function HeroScene() {
         <div className="relative mt-6 flex items-end justify-between border-t border-white/10 pt-4">
           <div className="flex gap-1">
             {[3, 1, 2, 1, 4, 1, 2, 3, 1, 2].map((w, i) => (
-              <span key={i} className="h-7 bg-white/70" style={{ width: `${w * 2}px` }} />
+              <span key={i} className="h-7 bg-white/[0.05]" style={{ width: `${w * 2}px` }} />
             ))}
           </div>
           <span className="mono-label rounded-full bg-lime px-2.5 py-1 text-[8px] font-semibold text-black">
@@ -244,7 +244,7 @@ function VerseNav() {
           className="glass-chip flex items-center gap-3 rounded-2xl py-2 pl-5 pr-2 text-sm font-medium text-white transition hover:brightness-125"
         >
           {user ? 'Open studio' : 'Sign Up'}
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-white text-black">
+          <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#0e1a09] text-black">
             <ArrowUpRight className="h-4 w-4" />
           </span>
         </button>
@@ -412,7 +412,7 @@ export default function Index() {
             className="glass-chip flex shrink-0 items-center gap-3 rounded-2xl py-2 pl-5 pr-2 text-sm font-medium text-white transition hover:brightness-125"
           >
             Try it free
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-white text-black">
+            <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#0e1a09] text-black">
               <ArrowUpRight className="h-4 w-4" />
             </span>
           </button>
@@ -595,7 +595,7 @@ export default function Index() {
                 className="glass-chip group flex items-center gap-3 rounded-2xl py-2 pl-6 pr-2 text-sm font-medium text-white transition hover:brightness-125"
               >
                 Create your first project
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-black transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#0e1a09] text-black transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
               </button>

@@ -572,7 +572,7 @@ export default function ProjectDetails() {
             <Eyebrow>Project overview</Eyebrow>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <h2 className="display-lg max-w-2xl">{project?.project_name}</h2>
-              <span className="mono-label rounded-full border border-foreground/15 bg-white/60 px-3 py-1.5 text-[9px] text-foreground/50">
+              <span className="mono-label rounded-full border border-foreground/15 bg-white/[0.05] px-3 py-1.5 text-[9px] text-foreground/50">
                 {project?.project_mode === 'form'
                   ? 'Form only'
                   : project?.project_mode === 'both'
@@ -629,7 +629,7 @@ export default function ProjectDetails() {
               </div>
             </div>
 
-            <div className="max-h-[320px] space-y-0.5 overflow-y-auto rounded-xl border border-foreground/10 bg-white/60 p-2">
+            <div className="max-h-[320px] space-y-0.5 overflow-y-auto rounded-xl border border-foreground/10 bg-white/[0.05] p-2">
               {loadingExportColumns ? (
                 <div className="flex items-center justify-center py-10">
                   <Loader2 className="h-5 w-5 animate-spin text-foreground/40" />
@@ -687,7 +687,7 @@ export default function ProjectDetails() {
 
         {/* Share link */}
         <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
-          <div className="rounded-[1.75rem] bg-foreground p-6 text-paper sm:p-8">
+          <div className="glass-card rounded-[1.75rem] p-6 text-paper sm:p-8">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="mono-label text-[10px] text-lime">Share link</p>
@@ -772,7 +772,7 @@ export default function ProjectDetails() {
         </div>
 
         {(project?.project_mode === 'form' || project?.project_mode === 'both') && (
-          <div className="flex flex-col justify-between gap-4 rounded-[1.75rem] border border-foreground/10 bg-white/60 px-6 py-5 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-4 rounded-[1.75rem] border border-foreground/10 bg-white/[0.05] px-6 py-5 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary">
                 <Mail className="h-4 w-4 text-foreground/50" />
@@ -812,7 +812,7 @@ export default function ProjectDetails() {
         )}
 
         {/* Read-only access */}
-        <div className="rounded-[1.75rem] border border-foreground/10 bg-white/60 px-6 py-6 sm:px-8">
+        <div className="rounded-[1.75rem] border border-foreground/10 bg-white/[0.05] px-6 py-6 sm:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div className="flex items-start gap-3">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary">
@@ -843,7 +843,7 @@ export default function ProjectDetails() {
                 }
               }}
               placeholder="teammate@example.com"
-              className="h-11 rounded-xl border-foreground/15 bg-white/70 text-sm"
+              className="h-11 rounded-xl border-foreground/15 bg-white/[0.05] text-sm"
             />
             <Button onClick={inviteViewer} disabled={inviting} className="shrink-0">
               {inviting ? (
@@ -886,7 +886,7 @@ export default function ProjectDetails() {
         </div>
 
         {/* Submissions */}
-        <div className="overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-white/60">
+        <div className="overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-white/[0.05]">
           <div className="flex items-center justify-between gap-4 border-b border-foreground/10 px-6 py-5">
             <div className="flex items-center gap-3">
               <h3 className="font-display text-lg tracking-tight">Submission log</h3>
@@ -929,7 +929,7 @@ export default function ProjectDetails() {
                   submissions.map((sub) => (
                     <TableRow
                       key={sub.id}
-                      className="border-b border-foreground/[0.07] transition-colors hover:bg-white/70"
+                      className="border-b border-foreground/[0.07] transition-colors hover:bg-white/[0.05]"
                     >
                       <TableCell className="font-medium">{sub.participant_name}</TableCell>
                       <TableCell className="text-xs text-foreground/45">

@@ -214,7 +214,7 @@ export default function EliteAdmin() {
       <main className="container mx-auto px-6 py-10 relative z-10">
         {/* Elite Duration Management Section */}
         <div className="mb-8">
-          <Card className="border-foreground/10 shadow-studio bg-white/60 backdrop-blur-sm">
+          <Card className="border-foreground/10 shadow-studio bg-white/[0.05] backdrop-blur-sm">
             <CardHeader className="bg-gradient-to-r from-amber-50 to-amber-100/30 border-b border-amber-100 px-8 py-6">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-amber-100 to-amber-50 border border-amber-200 flex items-center justify-center shadow-sm">
@@ -268,7 +268,7 @@ export default function EliteAdmin() {
         </div>
 
         {/* Users Table */}
-        <Card className="border-foreground/10 shadow-studio bg-white/60 backdrop-blur-sm overflow-hidden">
+        <Card className="border-foreground/10 shadow-studio bg-white/[0.05] backdrop-blur-sm overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-white to-rose-50/30 border-b border-rose-50 px-8 py-6">
             <CardTitle className="text-xl font-serif text-slate-800">User Subscription Management</CardTitle>
             <CardDescription className="text-slate-500">
@@ -304,7 +304,7 @@ export default function EliteAdmin() {
                         className={`rounded-full px-3 py-0.5 border-0 font-normal ${
                           u.subscription_tier === 'elite' 
                             ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' 
-                            : 'bg-slate-100 text-slate-600'
+                            : 'bg-white/[0.06] text-foreground/60'
                         }`}
                       >
                         {u.subscription_tier === 'elite' ? (
@@ -341,7 +341,7 @@ export default function EliteAdmin() {
                               setSelectedDuration(1);
                               setDurationUnit('month');
                             }}
-                            className="rounded-full text-xs font-medium border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-rose-600"
+                            className="rounded-full text-xs font-medium border-white/15 text-foreground/60 hover:bg-white/[0.06] hover:text-rose-600"
                           >
                             <Crown className="w-3 h-3 mr-1" />
                             Set Elite

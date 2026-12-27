@@ -53,7 +53,7 @@ interface FormProject {
   max_submissions: number | null;
 }
 
-const fieldClass = 'h-12 rounded-xl border-foreground/15 bg-white/70 text-sm';
+const fieldClass = 'h-12 rounded-xl border-foreground/15 bg-white/[0.05] text-sm';
 
 const DRAFT_STORAGE_PREFIX = 'cardlify:form-draft:';
 const draftKey = (projectId: string) => `${DRAFT_STORAGE_PREFIX}${projectId}`;
@@ -682,7 +682,7 @@ export default function FormBuilder() {
               }}
               rows={4}
               placeholder="Tell people why you are collecting this."
-              className="w-full rounded-xl border border-foreground/15 bg-white/70 px-4 py-3 text-sm outline-none transition focus:border-foreground/35"
+              className="w-full rounded-xl border border-foreground/15 bg-white/[0.05] px-4 py-3 text-sm outline-none transition focus:border-foreground/35"
             />
             <p className="text-[11px] leading-relaxed text-foreground/40">
               Line breaks are kept. Select text and press Bold (or Ctrl/Cmd+B) to emphasise it.
@@ -719,7 +719,7 @@ export default function FormBuilder() {
                 </div>
               </div>
             ) : (
-              <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-foreground/20 bg-background/40 px-6 py-8 text-center transition hover:border-foreground/35 hover:bg-white/60">
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-foreground/20 bg-background/40 px-6 py-8 text-center transition hover:border-foreground/35 hover:bg-white/[0.05]">
                 {headerUploading ? (
                   <Loader2 className="h-5 w-5 animate-spin text-foreground/40" />
                 ) : (
@@ -883,7 +883,7 @@ export default function FormBuilder() {
 
         <div className="mt-6 space-y-4">
           {fields.length === 0 && (
-            <div className="rounded-[1.75rem] border border-dashed border-foreground/20 bg-white/40 px-6 py-16 text-center">
+            <div className="rounded-[1.75rem] border border-dashed border-foreground/20 bg-white/[0.04] px-6 py-16 text-center">
               <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lilac/70">
                 <Plus className="h-6 w-6 text-foreground/55" />
               </div>
@@ -895,7 +895,7 @@ export default function FormBuilder() {
           )}
 
           {fields.map((field, index) => (
-            <div key={field.id} className="rounded-[1.75rem] border border-foreground/10 bg-white/60 p-5 sm:p-6">
+            <div key={field.id} className="rounded-[1.75rem] border border-foreground/10 bg-white/[0.05] p-5 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <span className="mono-label rounded-full border border-foreground/15 px-2.5 py-1 text-[9px] text-foreground/40">
                   {String(index + 1).padStart(2, '0')}
@@ -946,7 +946,7 @@ export default function FormBuilder() {
                   <select
                     value={field.field_type}
                     onChange={(e) => handleTypeChange(field, e.target.value as FormFieldType)}
-                    className="h-12 w-full rounded-xl border border-foreground/15 bg-white/70 px-3 text-sm outline-none transition focus:border-foreground/35"
+                    className="h-12 w-full rounded-xl border border-foreground/15 bg-white/[0.05] px-3 text-sm outline-none transition focus:border-foreground/35"
                   >
                     {FORM_FIELD_TYPES.map((type) => (
                       <option key={type.value} value={type.value}>

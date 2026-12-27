@@ -1309,7 +1309,7 @@ export default function TemplateEditor() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Mobile-Optimized Header */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-lg border-b shadow-sm">
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#070d05]/90 backdrop-blur-xl">
         <div className="container mx-auto px-3 md:px-4 py-2 md:py-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -1389,7 +1389,7 @@ export default function TemplateEditor() {
                                 }}
                                 className={`w-full text-left px-3 py-3 rounded-lg text-sm flex items-center gap-2 transition-all ${
                                   selectedField === field.id 
-                                    ? 'bg-foreground text-paper shadow-md' 
+                                    ? 'bg-lime text-black shadow-md' 
                                     : 'bg-muted hover:bg-muted/80 hover:shadow'
                                 }`}
                               >
@@ -1633,7 +1633,7 @@ export default function TemplateEditor() {
                         onClick={() => setSelectedField(field.id)}
                         className={`w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-2 transition-all ${
                           selectedField === field.id 
-                            ? 'bg-foreground text-paper shadow-md scale-[1.02]' 
+                            ? 'bg-lime text-black shadow-md scale-[1.02]' 
                             : 'bg-muted hover:bg-muted/80 hover:shadow'
                         }`}
                       >
@@ -1667,7 +1667,7 @@ export default function TemplateEditor() {
                   <p className="text-[11px] text-muted-foreground">
                     Replace the base template image when the existing design needs fixing.
                   </p>
-                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition ${canEditTemplate ? 'border-blue-300 bg-white hover:bg-blue-100' : 'border-slate-200 bg-slate-100 text-slate-500'}`}>
+                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition ${canEditTemplate ? 'border-lime/40 bg-lime/10 hover:bg-lime/20' : 'border-slate-200 bg-white/[0.06] text-foreground/50'}`}>
                     {uploadingTemplate ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
@@ -1737,7 +1737,7 @@ export default function TemplateEditor() {
               <CardContent className="p-3 md:p-6 flex-1 flex flex-col">
                 <div 
                   ref={canvasRef}
-                  className="relative bg-white rounded-lg overflow-hidden mx-auto shadow-inner flex-1"
+                  className="relative bg-[#0e1a09] rounded-lg overflow-hidden mx-auto shadow-inner flex-1"
                   style={{ 
                     maxWidth: '100%',
                     width: '100%',

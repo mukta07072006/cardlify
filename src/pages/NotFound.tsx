@@ -33,7 +33,7 @@ const NotFound = () => {
         <div className="mt-9">
           <Link
             to="/"
-            className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-paper transition hover:-translate-y-0.5"
+            className="group inline-flex h-12 items-center gap-2 rounded-full bg-lime px-6 text-sm font-semibold text-black transition hover:-translate-y-0.5"
           >
             Back to the studio
             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />

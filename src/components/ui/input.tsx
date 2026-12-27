@@ -9,7 +9,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         type={type}
         className={cn(
           // Layout & Base
-          "flex h-12 w-full pixel-rounded pixel-border border-4 border-rose-300 bg-white px-4 py-3 text-sm ring-offset-white pixel-shadow",
+          "flex h-12 w-full pixel-rounded pixel-border border-4 border-rose-300 bg-[#0e1a09] px-4 py-3 text-sm ring-offset-white pixel-shadow",
           // Typography
           "text-slate-700 placeholder:text-slate-400 pixel-font-secondary",
           // File Input Styling
