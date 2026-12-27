@@ -204,6 +204,46 @@
     animation: marquee 38s linear infinite;
   }
 
+  /* ---------- Verse landing (dark green glow, metallic type, glass) ---------- */
+  .verse-bg {
+    background:
+      radial-gradient(1100px 620px at 78% -10%, hsl(96 90% 42% / 0.34), transparent 62%),
+      radial-gradient(900px 700px at 8% 110%, hsl(110 85% 30% / 0.28), transparent 60%),
+      radial-gradient(700px 420px at 50% 38%, hsl(84 100% 55% / 0.13), transparent 65%),
+      linear-gradient(180deg, #060a05 0%, #0a1407 46%, #050805 100%);
+  }
+  .verse-stars {
+    background-image:
+      radial-gradient(hsl(90 100% 92% / 0.55) 1px, transparent 1.4px),
+      radial-gradient(hsl(90 100% 92% / 0.32) 1px, transparent 1.4px),
+      radial-gradient(hsl(90 100% 92% / 0.2) 1px, transparent 1.4px);
+    background-size: 190px 190px, 290px 290px, 430px 430px;
+    background-position: 12px 30px, 90px 120px, 40px 200px;
+  }
+  .metal-text {
+    background: linear-gradient(180deg, #ffffff 8%, #e9f5df 34%, #a9c79b 62%, #5d7a58 88%, #d7ecc9 112%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 26px hsl(84 100% 60% / 0.28));
+  }
+  .glass-chip {
+    border: 1px solid hsl(90 100% 80% / 0.16);
+    background: linear-gradient(160deg, hsl(100 60% 30% / 0.34), hsl(100 50% 12% / 0.42));
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 hsl(90 100% 90% / 0.14), 0 24px 50px -30px hsl(90 100% 40% / 0.55);
+  }
+  .glass-card {
+    border: 1px solid hsl(90 100% 80% / 0.13);
+    background: linear-gradient(165deg, hsl(100 45% 22% / 0.30), hsl(100 40% 8% / 0.55));
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 hsl(90 100% 90% / 0.10);
+  }
+  .horizon-glow {
+    background: radial-gradient(58% 100% at 50% 100%, hsl(84 100% 62% / 0.85), hsl(96 95% 45% / 0.35) 42%, transparent 72%);
+    filter: blur(18px);
+  }
+
   .paper-grid {
     background-image: radial-gradient(hsl(var(--ink) / 0.09) 1px, transparent 1px);
     background-size: 22px 22px;
