@@ -239,9 +239,25 @@
     backdrop-filter: blur(14px);
     box-shadow: inset 0 1px 0 hsl(90 100% 90% / 0.10);
   }
-  .horizon-glow {
-    background: radial-gradient(58% 100% at 50% 100%, hsl(84 100% 62% / 0.85), hsl(96 95% 45% / 0.35) 42%, transparent 72%);
-    filter: blur(18px);
+
+  .verse-grid {
+    background-image:
+      linear-gradient(hsl(90 100% 85% / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(90 100% 85% / 0.05) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(75% 70% at 50% 32%, black, transparent);
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+    50% { transform: translateY(-10px) rotate(var(--tilt, 0deg)); }
+  }
+  .floaty { animation: floaty 7s ease-in-out infinite; }
+  .floaty-slow { animation: floaty 10s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .floaty, .floaty-slow { animation: none; }
+  }
+  .card-sheen {
+    background: linear-gradient(115deg, transparent 30%, hsl(0 0% 100% / 0.22) 46%, transparent 62%);
   }
 
   .paper-grid {

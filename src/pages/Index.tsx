@@ -5,14 +5,12 @@ import { Marquee, StudioFooter, Wordmark } from '@/components/studio';
 import { Reveal } from '@/components/scroll';
 import {
   ArrowUpRight,
-  BadgeCheck,
   ClipboardList,
   Download,
   Home,
   Layers,
   Link2,
   MailCheck,
-  ShieldCheck,
   Check,
 } from 'lucide-react';
 import {
@@ -101,52 +99,107 @@ const FAQS = [
 ];
 
 
-const HERO_CHIPS = [
-  { icon: Download, title: 'Instant card', body: 'download', className: 'left-[4%] top-[58%] hidden md:flex' },
-  { icon: MailCheck, title: 'Email to every', body: 'participant', className: 'left-[27%] top-[74%] hidden lg:flex' },
-  { icon: ShieldCheck, title: 'Photos never', body: 'leave the device', className: 'right-[4%] top-[66%] hidden md:flex' },
-  { icon: BadgeCheck, title: 'Serial code +', body: 'one-click resend', className: 'right-[24%] top-[84%] hidden lg:flex' },
-];
-
-/** Wireframe hemisphere with a glowing horizon — the verse globe, in lime. */
-function GlobeHorizon() {
-  const meridians = [-420, -300, -180, -60, 60, 180, 300, 420];
-  const parallels = [0.18, 0.38, 0.58, 0.78];
+/** Product scene: form in → finished card out → confirmation email. */
+function HeroScene() {
   return (
-    <svg
-      aria-hidden
-      viewBox="0 0 1200 520"
-      className="pointer-events-none absolute bottom-0 left-1/2 w-[150%] max-w-none -translate-x-1/2 sm:w-[118%]"
-      preserveAspectRatio="xMidYMax meet"
-    >
-      <defs>
-        <radialGradient id="globeFill" cx="50%" cy="0%" r="90%">
-          <stop offset="0%" stopColor="#c9ff7a" stopOpacity="0.5" />
-          <stop offset="38%" stopColor="#4d8f1f" stopOpacity="0.34" />
-          <stop offset="100%" stopColor="#0a1a06" stopOpacity="0.92" />
-        </radialGradient>
-        <clipPath id="globeClip">
-          <circle cx="600" cy="560" r="520" />
-        </clipPath>
-      </defs>
-      <circle cx="600" cy="560" r="520" fill="url(#globeFill)" />
-      <g clipPath="url(#globeClip)" stroke="#8dff3a" strokeOpacity="0.4" fill="none">
-        {meridians.map((dx) => (
-          <ellipse key={dx} cx={600 + dx} cy="560" rx={Math.max(40, 520 - Math.abs(dx) * 0.92)} ry="520" />
+    <div className="relative mx-auto w-full max-w-[560px]" aria-hidden>
+      <div className="absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime/25 blur-[110px]" />
+
+      {/* back card */}
+      <div
+        className="floaty-slow absolute left-2 top-10 w-[62%] rounded-[1.4rem] border border-white/15 bg-gradient-to-br from-[#1c2b14] to-[#0c1408] p-5 shadow-2xl [--tilt:-9deg]"
+        style={{ transform: 'rotate(-9deg)' }}
+      >
+        <p className="mono-label text-[8px] text-lime/80">Certificate of participation</p>
+        <div className="mt-4 h-2.5 w-3/4 rounded-full bg-white/25" />
+        <div className="mt-2.5 h-2.5 w-1/2 rounded-full bg-white/15" />
+        <div className="mt-6 flex items-center justify-between">
+          <span className="h-8 w-8 rounded-full border border-lime/40 bg-lime/15" />
+          <span className="mono-label text-[8px] text-white/35">CL-2026-0481</span>
+        </div>
+      </div>
+
+      {/* main ID card */}
+      <div
+        className="floaty relative z-10 ml-auto w-[74%] overflow-hidden rounded-[1.6rem] border border-lime/30 bg-gradient-to-br from-[#243a16] via-[#14240d] to-[#0a1206] p-6 shadow-[0_50px_100px_-40px_rgba(140,255,60,0.45)] [--tilt:3deg]"
+        style={{ transform: 'rotate(3deg)' }}
+      >
+        <div className="card-sheen pointer-events-none absolute inset-0" />
+        <div className="relative flex items-start justify-between">
+          <div>
+            <p className="mono-label text-[8px] text-lime">Hult Prize · OnCampus</p>
+            <p className="mt-1 text-[10px] text-white/45">Delegate pass 2026</p>
+          </div>
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime font-display text-sm font-bold text-black">
+            C
+          </span>
+        </div>
+
+        <div className="relative mt-6 flex items-center gap-4">
+          <div className="grid h-20 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-white/20 bg-gradient-to-b from-lime/40 to-lime/5">
+            <span className="font-display text-xl font-semibold text-white">AR</span>
+          </div>
+          <div className="min-w-0">
+            <p className="truncate font-display text-[22px] leading-tight tracking-tight text-white">
+              Ayesha Rahman
+            </p>
+            <p className="mt-1 text-xs text-lime">Delegate · Team Vertex</p>
+            <p className="mt-2 font-mono text-[11px] tracking-[0.22em] text-white/45">HP26 · 0481</p>
+          </div>
+        </div>
+
+        <div className="relative mt-6 flex items-end justify-between border-t border-white/10 pt-4">
+          <div className="flex gap-1">
+            {[3, 1, 2, 1, 4, 1, 2, 3, 1, 2].map((w, i) => (
+              <span key={i} className="h-7 bg-white/70" style={{ width: `${w * 2}px` }} />
+            ))}
+          </div>
+          <span className="mono-label rounded-full bg-lime px-2.5 py-1 text-[8px] font-semibold text-black">
+            Ready
+          </span>
+        </div>
+      </div>
+
+      {/* mini form */}
+      <div className="glass-chip floaty-slow absolute -bottom-8 left-0 z-20 w-[58%] rounded-3xl p-5 [--tilt:-2deg]" style={{ transform: 'rotate(-2deg)' }}>
+        <p className="mono-label text-[8px] text-white/45">Registration form</p>
+        {[
+          ['Full name', 'Ayesha Rahman'],
+          ['Email', 'ayesha@uni.edu'],
+          ['Team', 'Vertex'],
+        ].map(([label, value]) => (
+          <div key={label} className="mt-3">
+            <p className="text-[10px] text-white/40">{label}</p>
+            <p className="mt-1 rounded-xl border border-white/12 bg-black/35 px-3 py-2 text-xs text-white/90">
+              {value}
+            </p>
+          </div>
         ))}
-        {parallels.map((t) => (
-          <ellipse key={t} cx="600" cy={560 - 520 * t + 130 * t} rx={520 * Math.sqrt(1 - t * t) + 60} ry={64 + t * 60} />
-        ))}
-        {/* diagonal mesh */}
-        {[-600, -400, -200, 0, 200, 400, 600].map((dx) => (
-          <line key={`d${dx}`} x1={600 + dx} y1="40" x2={600 + dx + 360} y2="560" strokeOpacity="0.22" />
-        ))}
-        {[-600, -400, -200, 0, 200, 400, 600].map((dx) => (
-          <line key={`e${dx}`} x1={600 + dx} y1="40" x2={600 + dx - 360} y2="560" strokeOpacity="0.22" />
-        ))}
-      </g>
-      <circle cx="600" cy="560" r="520" fill="none" stroke="#b6ff5e" strokeOpacity="0.85" strokeWidth="2.5" />
-    </svg>
+        <p className="mt-4 flex items-center gap-2 text-[11px] font-medium text-lime">
+          <Check className="h-3.5 w-3.5" /> Submitted · card generated
+        </p>
+      </div>
+
+      {/* email toast */}
+      <div className="glass-chip floaty absolute -top-6 right-0 z-20 flex items-center gap-3 rounded-2xl px-4 py-3 [--tilt:2deg]" style={{ transform: 'rotate(2deg)' }}>
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-lime text-black">
+          <MailCheck className="h-4 w-4" />
+        </span>
+        <span className="text-xs leading-tight text-white/90">
+          Confirmation email sent
+          <br />
+          <span className="text-white/45">Serial HP26-0481 · just now</span>
+        </span>
+      </div>
+
+      {/* download chip */}
+      <div className="glass-chip absolute -bottom-4 right-2 z-20 flex items-center gap-2.5 rounded-full py-2 pl-3 pr-4">
+        <span className="grid h-7 w-7 place-items-center rounded-full border border-lime/30 bg-lime/10 text-lime">
+          <Download className="h-3.5 w-3.5" />
+        </span>
+        <span className="text-xs text-white/90">Card downloaded · on-device</span>
+      </div>
+    </div>
   );
 }
 
@@ -208,70 +261,71 @@ export default function Index() {
   return (
     <div className="verse-bg min-h-screen overflow-x-hidden text-white">
       {/* ---------- Hero ---------- */}
-      <section className="verse-stars relative overflow-hidden">
+      <section className="relative overflow-hidden">
+        <div className="verse-grid absolute inset-0" aria-hidden />
+        <div className="absolute -top-40 right-[-10%] h-[480px] w-[640px] rounded-full bg-lime/15 blur-[130px]" aria-hidden />
         <VerseNav />
 
-        <div className="relative z-10 mx-auto max-w-[1400px] px-5 pb-[340px] pt-14 sm:px-8 sm:pb-[400px] lg:pt-20">
+        <div className="relative z-10 mx-auto grid max-w-[1400px] items-center gap-16 px-5 pb-24 pt-10 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:pb-32 lg:pt-16">
           <Reveal variant="up">
-            <p className="text-sm text-white/55 sm:ml-[16%]">
-              The Google Forms alternative with instant cards + participant email
-            </p>
-            <h1 className="metal-text mt-5 text-center font-display text-[clamp(3.4rem,11.5vw,10.5rem)] font-medium leading-[0.95] tracking-[-0.04em]">
+            <span className="glass-chip inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-xs text-white/80">
+              <span className="h-1.5 w-1.5 rounded-full bg-lime shadow-[0_0_12px_2px_rgba(170,255,60,0.8)]" />
+              The Google Forms alternative — with cards + email
+            </span>
+
+            <h1 className="metal-text mt-7 font-display text-[clamp(3.6rem,8.5vw,7.6rem)] font-medium leading-[0.94] tracking-[-0.04em]">
               More than
               <br />
               a form.
             </h1>
-            <p className="mx-auto mt-7 max-w-xl text-center text-base leading-relaxed text-white/60">
-              Design one template, share one link. Every participant fills the form,
-              downloads their finished personalised card instantly, and gets a branded
-              confirmation email with a serial code.
+
+            <p className="mt-7 max-w-lg text-base leading-relaxed text-white/60 sm:text-lg">
+              Design one template, share one link. Every participant fills your form,
+              <span className="text-white"> downloads their finished personalised card instantly</span>,
+              and gets a <span className="text-white">branded confirmation email</span> with a serial code.
             </p>
+
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={start}
+                className="group flex items-center gap-3 rounded-2xl bg-lime py-2 pl-6 pr-2 text-sm font-semibold text-black shadow-[0_20px_50px_-18px_rgba(170,255,60,0.8)] transition hover:brightness-110"
+              >
+                Get Started — free
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-black text-lime transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/templates')}
+                className="glass-chip rounded-2xl px-6 py-3.5 text-sm font-medium text-white transition hover:brightness-125"
+              >
+                Browse templates
+              </button>
+            </div>
+
+            <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 border-t border-white/10 pt-7">
+              {[
+                ['100', 'free cards'],
+                ['1 link', 'collects everyone'],
+                ['0', 'photos stored'],
+              ].map(([value, label]) => (
+                <div key={label}>
+                  <p className="font-display text-2xl tracking-tight text-white">{value}</p>
+                  <p className="mono-label mt-1 text-[9px] text-white/40">{label}</p>
+                </div>
+              ))}
+              <p className="ml-auto hidden max-w-[180px] text-xs leading-relaxed text-white/40 xl:block">
+                Participants need no account. Cards are made on their device.
+              </p>
+            </div>
           </Reveal>
 
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={start}
-              className="glass-chip group flex items-center gap-3 rounded-2xl py-2 pl-6 pr-2 text-sm font-medium text-white transition hover:brightness-125"
-            >
-              Get Started — free
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-black transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                <ArrowUpRight className="h-4 w-4" />
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/templates')}
-              className="rounded-2xl border border-white/15 px-6 py-3.5 text-sm text-white/80 transition hover:border-lime/60 hover:text-white"
-            >
-              Browse templates
-            </button>
-          </div>
-          <p className="mt-5 text-center text-xs text-white/40">
-            100 free cards · participants need no account · photos never leave their device
-          </p>
+          <Reveal variant="scale" delay={140} className="pb-10 pt-6 lg:pb-0">
+            <HeroScene />
+          </Reveal>
         </div>
-
-        {/* floating glass chips over the globe */}
-        {HERO_CHIPS.map((chip) => (
-          <div
-            key={chip.title}
-            className={`glass-chip absolute z-10 items-center gap-3 rounded-2xl px-4 py-3 ${chip.className}`}
-          >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-lime/30 bg-lime/10 text-lime">
-              <chip.icon className="h-4 w-4" />
-            </span>
-            <span className="text-sm leading-tight text-white/90">
-              {chip.title}
-              <br />
-              {chip.body}
-            </span>
-          </div>
-        ))}
-
-        <div className="horizon-glow absolute bottom-[-120px] left-1/2 h-[300px] w-[90%] -translate-x-1/2" aria-hidden />
-        <GlobeHorizon />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#050805]" aria-hidden />
       </section>
 
       <Marquee
@@ -564,7 +618,7 @@ export default function Index() {
             </p>
           </Reveal>
         </div>
-        <div className="horizon-glow absolute bottom-[-160px] left-1/2 h-[280px] w-[80%] -translate-x-1/2" aria-hidden />
+        <div className="absolute bottom-[-180px] left-1/2 h-[300px] w-[70%] -translate-x-1/2 rounded-full bg-lime/20 blur-[110px]" aria-hidden />
       </section>
 
       <StudioFooter />
