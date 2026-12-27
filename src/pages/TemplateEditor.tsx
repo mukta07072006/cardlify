@@ -158,7 +158,7 @@ const FieldOverlay = memo(({
   return (
     <div
       className={`absolute cursor-move overflow-hidden transition-all duration-100 ${shapeClass} ${
-        isSelected ? 'ring-2 ring-foreground/40 ring-offset-2 z-50' : ''
+        isSelected ? 'ring-2 ring-lime/70 ring-offset-2 ring-offset-black z-50' : ''
       }`}
       style={{
         left: `${field.x_position}%`,
@@ -172,16 +172,16 @@ const FieldOverlay = memo(({
         border: field.border_enabled 
           ? `${field.border_size}px solid ${field.border_color}` 
           : isSelected 
-            ? '2px solid #3b82f6' 
+            ? '2px solid #a3e635' 
             : '2px dashed rgba(156, 163, 175, 0.5)',
         backgroundColor: field.field_type === 'text'
           ? field.background_opacity > 0
             ? `${field.background_color}${Math.round(field.background_opacity * 255).toString(16).padStart(2, '0')}`
             : isSelected
-              ? 'rgba(59, 130, 246, 0.08)'
+              ? 'rgba(163, 230, 53, 0.10)'
               : 'transparent'
           : isSelected
-            ? 'rgba(59, 130, 246, 0.1)'
+            ? 'rgba(163, 230, 53, 0.14)'
             : 'rgba(255, 255, 255, 0.25)',
         zIndex: field.z_index,
         touchAction: 'none',
@@ -194,7 +194,7 @@ const FieldOverlay = memo(({
       <div className="absolute inset-0 flex items-center overflow-hidden px-1">
         {field.field_type === 'photo' ? (
           <div className="w-full h-full flex items-center justify-center">
-            <Image className="w-4 h-4 text-gray-400" />
+            <Image className="w-4 h-4 text-lime/70" />
           </div>
         ) : (
           <div
@@ -247,10 +247,13 @@ export default function TemplateEditor() {
   const [selectedField, setSelectedField] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [uploadingTemplate, setUploadingTemplate] = useState(false);
   const [formLink, setFormLink] = useState('');
   
   const canvasRef = useRef<HTMLDivElement>(null);
+  const fieldsRef = useRef<Field[]>([]);
+  const saveFieldsRef = useRef<() => Promise<void>>(async () => {});
   const [dragging, setDragging] = useState<string | null>(null);
   const [resizing, setResizing] = useState<string | null>(null);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
@@ -298,10 +301,17 @@ export default function TemplateEditor() {
 
   useEffect(() => { void loadCardFonts(); }, []);
 
-  const snapValue = (value: number) => {
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  const snapValue = useCallback((value: number) => {
     if (!snapToGrid) return value;
     return Math.round(value / gridSize) * gridSize;
-  };
+  }, [snapToGrid]);
 
   const normalizeField = useCallback((field: Field): Field => {
     const { width, height, x_position, y_position, font_size } = normalizeGeometry(field);
@@ -327,12 +337,14 @@ export default function TemplateEditor() {
   }, []);
 
   const addToHistory = useCallback((newFields: Field[]) => {
+    setDirty(true);
     setHistory(prev => {
       const newHistory = prev.slice(0, historyIndex + 1);
       newHistory.push({ fields: newFields, timestamp: Date.now() });
       return newHistory.slice(-maxHistory);
     });
     setHistoryIndex(prev => Math.min(prev + 1, maxHistory - 1));
+    setDirty(true);
   }, [historyIndex]);
 
   const undo = useCallback(() => {
@@ -351,7 +363,16 @@ export default function TemplateEditor() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+      const target = e.target as HTMLElement | null;
+      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
+      if (typing) return;
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        void saveFieldsRef.current();
+      } else if ((e.ctrlKey || e.metaKey) && e.key === 'v') {
+        e.preventDefault();
+        pasteField();
+      } else if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
         e.preventDefault();
         undo();
       } else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
@@ -363,9 +384,23 @@ export default function TemplateEditor() {
       } else if ((e.ctrlKey || e.metaKey) && e.key === 'd' && selectedField) {
         e.preventDefault();
         duplicateField();
-      } else if (e.key === 'Delete' && selectedField) {
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedField) {
         e.preventDefault();
         deleteField(selectedField);
+      } else if (e.key === 'Escape') {
+        setSelectedField(null);
+        setIsPropertiesOpen(false);
+      } else if (selectedField && e.key.startsWith('Arrow')) {
+        e.preventDefault();
+        const field = fieldsRef.current.find((f) => f.id === selectedField);
+        if (!field) return;
+        const step = e.shiftKey ? 2 : 0.5;
+        const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+        const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+        updateField(selectedField, {
+          x_position: field.x_position + dx,
+          y_position: field.y_position + dy,
+        });
       }
     };
 
@@ -469,6 +504,7 @@ export default function TemplateEditor() {
       if (processedFields.length > 0) {
         addToHistory(processedFields);
       }
+      setDirty(false);
     } catch (error) {
       console.error('Error fetching project:', error);
       toast.error('Failed to load project');
@@ -550,9 +586,14 @@ export default function TemplateEditor() {
     const newField: Field = {
       id: `temp-${Date.now()}`,
       field_type: type,
-      field_name: type === 'photo' ? `Photo ${fields.filter(f => f.field_type === 'photo').length + 1}` : `Text ${fields.filter(f => f.field_type === 'text').length + 1}`,
-      x_position: 10,
-      y_position: 10,
+      field_name: (() => {
+        const base = type === 'photo' ? 'Photo' : 'Text';
+        let n = fields.filter(f => f.field_type === type).length + 1;
+        while (fields.some(f => f.field_name === `${base} ${n}`)) n += 1;
+        return `${base} ${n}`;
+      })(),
+      x_position: 8 + (fields.length % 5) * 4,
+      y_position: 8 + (fields.length % 5) * 4,
       width: type === 'photo' ? 25 : 30,
       height: type === 'photo' ? 25 : 10,
       font_size: 16,
@@ -591,6 +632,7 @@ export default function TemplateEditor() {
 
   const updateField = useCallback((id: string, updates: Partial<Field>, shouldAddToHistory = false) => {
     if (!canEditTemplate) return;
+    setDirty(true);
 
     setFields(prev => {
       const newFields = prev.map(f => {
@@ -657,6 +699,31 @@ export default function TemplateEditor() {
     }
   }, [selectedField, fields]);
 
+  const pasteField = useCallback(() => {
+    if (!handleEditRestriction()) return;
+    try {
+      const raw = localStorage.getItem('copiedField');
+      if (!raw) return;
+      const copied = JSON.parse(raw) as Field;
+      const maxZIndex = fields.reduce((max, f) => Math.max(max, f.z_index || 1), 0);
+      const pasted = normalizeField({
+        ...copied,
+        id: `temp-${Date.now()}`,
+        field_name: `${copied.field_name} (Copy)`,
+        x_position: copied.x_position + 4,
+        y_position: copied.y_position + 4,
+        z_index: maxZIndex + 1,
+      });
+      const newFields = [...fields, pasted];
+      setFields(newFields);
+      setSelectedField(pasted.id);
+      addToHistory(newFields);
+      toast.success('Field pasted');
+    } catch {
+      toast.error('Nothing to paste');
+    }
+  }, [fields, normalizeField, addToHistory, handleEditRestriction]);
+
   const bringToFront = useCallback(() => {
     if (!handleEditRestriction()) return;
     if (!selectedField) return;
@@ -667,9 +734,15 @@ export default function TemplateEditor() {
   const sendToBack = useCallback(() => {
     if (!handleEditRestriction()) return;
     if (!selectedField) return;
-    const minZIndex = fields.reduce((min, f) => Math.min(min, f.z_index || 1), 999);
-    updateField(selectedField, { z_index: minZIndex - 1 });
-  }, [selectedField, fields, updateField]);
+    const sorted = [...fields].sort((a, b) => (a.z_index || 1) - (b.z_index || 1));
+    const reordered = [sorted.find((f) => f.id === selectedField)!, ...sorted.filter((f) => f.id !== selectedField)];
+    const newFields = fields.map((f) => ({
+      ...f,
+      z_index: reordered.findIndex((r) => r.id === f.id) + 1,
+    }));
+    setFields(newFields);
+    addToHistory(newFields);
+  }, [selectedField, fields, addToHistory, handleEditRestriction]);
 
   const getEventPosition = (e: React.MouseEvent | React.TouchEvent) => {
     if ('touches' in e && e.touches.length > 0) {
@@ -683,11 +756,7 @@ export default function TemplateEditor() {
 
     e.stopPropagation();
     setSelectedField(fieldId);
-    
-    if (isMobile) {
-      setIsPropertiesOpen(true);
-    }
-    
+
     if (isResize) {
       setResizing(fieldId);
     } else {
@@ -710,11 +779,7 @@ export default function TemplateEditor() {
 
     e.stopPropagation();
     setSelectedField(fieldId);
-    
-    if (isMobile) {
-      setIsPropertiesOpen(true);
-    }
-    
+
     const touch = e.touches[0];
     if (isResize) {
       setResizing(fieldId);
@@ -756,9 +821,9 @@ export default function TemplateEditor() {
       const field = fields.find(f => f.id === resizing);
       if (!field) return;
 
-      const xPx = (field.x_position / 100) * rect.width;
-      const yPx = (field.y_position / 100) * rect.height;
-      
+      const xPx = rect.left + (field.x_position / 100) * rect.width;
+      const yPx = rect.top + (field.y_position / 100) * rect.height;
+
       let width = ((e.clientX - xPx) / rect.width) * 100;
       let height = ((e.clientY - yPx) / rect.height) * 100;
 
@@ -793,9 +858,9 @@ export default function TemplateEditor() {
       const field = fields.find(f => f.id === resizing);
       if (!field) return;
 
-      const xPx = (field.x_position / 100) * rect.width;
-      const yPx = (field.y_position / 100) * rect.height;
-      
+      const xPx = rect.left + (field.x_position / 100) * rect.width;
+      const yPx = rect.top + (field.y_position / 100) * rect.height;
+
       let width = ((touch.clientX - xPx) / rect.width) * 100;
       let height = ((touch.clientY - yPx) / rect.height) * 100;
 
@@ -819,7 +884,17 @@ export default function TemplateEditor() {
   const saveFields = async () => {
     if (!handleEditRestriction()) return;
     if (!projectId) return;
-    
+
+    const names = fields.map((f) => f.field_name.trim().toLowerCase());
+    if (names.some((n) => !n)) {
+      toast.error('Every field needs a name before saving.');
+      return;
+    }
+    if (new Set(names).size !== names.length) {
+      toast.error('Field names must be unique — answers are matched by name, duplicates would overwrite each other.');
+      return;
+    }
+
     setSaving(true);
     try {
       const payload = fields.map(({ id: _id, ...field }) => field);
@@ -830,6 +905,9 @@ export default function TemplateEditor() {
         _fields: payload,
       });
       if (rpcError) {
+        const missingRpc = /save_template_fields|schema cache|does not exist|PGRST202/i
+          .test(`${rpcError.message} ${rpcError.code ?? ''}`);
+        if (!missingRpc) throw rpcError;
         // Migration not applied yet — fall back, but check the delete result.
         const { error: deleteError } = await supabase
           .from('fields').delete().eq('project_id', projectId);
@@ -839,7 +917,8 @@ export default function TemplateEditor() {
         if (error) throw error;
       }
       
-      toast.success('Template saved successfully!');
+      setDirty(false);
+      toast.success('Template saved');
     } catch (error) {
       console.error('Error saving fields:', error);
       toast.error('Failed to save template');
@@ -847,6 +926,9 @@ export default function TemplateEditor() {
       setSaving(false);
     }
   };
+
+  fieldsRef.current = fields;
+  saveFieldsRef.current = saveFields;
 
   const copyFormLink = () => {
     navigator.clipboard.writeText(formLink);
@@ -869,11 +951,11 @@ export default function TemplateEditor() {
 
     if (!canEditTemplate) {
       return (
-        <div className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        <div className="glass-card space-y-3 rounded-2xl p-4 text-sm text-white/80">
           <p className="font-medium">You are viewing someone else's template.</p>
           <p>Only the project owner can move, resize, or style fields.</p>
           <Button variant="outline" size="sm" onClick={() => navigate('/pricing')} className="mt-1">
-            Upgrade to Pro
+            See pricing
           </Button>
         </div>
       );
@@ -976,6 +1058,27 @@ export default function TemplateEditor() {
                 </ToggleGroupItem>
               </ToggleGroup>
             </div>
+            <div className="space-y-2">
+              <Label className="text-sm font-semibold">Align on card</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-10"
+                  onClick={() => updateField(selectedFieldData.id, { x_position: (100 - selectedFieldData.width) / 2 }, true)}
+                >
+                  Center horizontally
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-10"
+                  onClick={() => updateField(selectedFieldData.id, { y_position: (100 - selectedFieldData.height) / 2 }, true)}
+                >
+                  Center vertically
+                </Button>
+              </div>
+            </div>
           </TabsContent>
 
           {/* Style Tab */}
@@ -1047,13 +1150,13 @@ export default function TemplateEditor() {
                     <Input
                       type="color"
                       value={selectedFieldData.font_color}
-                      onChange={(e) => updateField(selectedFieldData.id, { font_color: e.target.value }, true)}
+                      onChange={(e) => updateField(selectedFieldData.id, { font_color: e.target.value })}
                       className="w-16 h-10 p-1 cursor-pointer"
                     />
                     <Input
                       type="text"
                       value={selectedFieldData.font_color}
-                      onChange={(e) => updateField(selectedFieldData.id, { font_color: e.target.value }, true)}
+                      onChange={(e) => updateField(selectedFieldData.id, { font_color: e.target.value })}
                       className="flex-1 h-10 font-mono text-xs"
                     />
                   </div>
@@ -1092,7 +1195,7 @@ export default function TemplateEditor() {
                   <div className="flex items-center gap-2">
                     <Slider
                       value={[selectedFieldData.letter_spacing]}
-                      onValueChange={([value]) => updateField(selectedFieldData.id, { letter_spacing: value }, true)}
+                      onValueChange={([value]) => updateField(selectedFieldData.id, { letter_spacing: value })}
                       min={-2}
                       max={10}
                       step={0.1}
@@ -1480,13 +1583,18 @@ export default function TemplateEditor() {
               
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-base md:text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent truncate">
+                  <h1 className="metal-text font-display text-base md:text-xl font-semibold tracking-tight truncate">
                     Cardlify Editor
                   </h1>
-                  <Badge className="bg-gradient-to-r from-pink-500 to-rose-400 border-pink-300 text-white font-bold text-xs py-1 px-2 shadow-lg shadow-pink-200/50">
+                  <Badge className="border-lime/40 bg-lime/15 font-bold text-lime text-xs py-1 px-2">
                     <Sparkles size={11} className="mr-1" />
                     BETA
                   </Badge>
+                  {dirty && (
+                    <span className="mono-label flex items-center gap-1.5 text-[9px] text-lime">
+                      <span className="h-1.5 w-1.5 rounded-full bg-lime" /> Unsaved
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -1523,7 +1631,7 @@ export default function TemplateEditor() {
                 onClick={saveFields}
                 disabled={saving || !canEditTemplate}
                 size="sm"
-                className="gap-1 md:gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-xs md:text-sm px-2 md:px-3 h-8 md:h-9"
+                className="gap-1 md:gap-2 text-xs md:text-sm px-2 md:px-3 h-8 md:h-9"
               >
                 {saving ? (
                   <>
@@ -1559,7 +1667,7 @@ export default function TemplateEditor() {
                   onClick={() => addField('text')}
                   variant="outline"
                   disabled={!canEditTemplate}
-                  className="w-full justify-start gap-2 hover:bg-blue-50 transition-colors"
+                  className="w-full justify-start gap-2 hover:border-lime/50 transition-colors"
                 >
                   <Type className="w-4 h-4" />
                   Add Text Field
@@ -1568,7 +1676,7 @@ export default function TemplateEditor() {
                   onClick={() => addField('photo')}
                   variant="outline"
                   disabled={!canEditTemplate}
-                  className="w-full justify-start gap-2 hover:bg-purple-50 transition-colors"
+                  className="w-full justify-start gap-2 hover:border-lime/50 transition-colors"
                 >
                   <Image className="w-4 h-4" />
                   Add Photo Field
@@ -1598,7 +1706,7 @@ export default function TemplateEditor() {
                         size="sm"
                         onClick={() => deleteField(selectedFieldData.id)}
                         disabled={!canEditTemplate}
-                        className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
+                        className="h-8 w-8 p-0 text-destructive hover:bg-destructive/10"
                         title="Delete (Del)"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -1607,7 +1715,7 @@ export default function TemplateEditor() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <PropertiesPanel />
+                  {PropertiesPanel()}
                 </CardContent>
               </Card>
             )}
@@ -1662,7 +1770,7 @@ export default function TemplateEditor() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="space-y-2 rounded-lg border border-dashed border-blue-200 bg-blue-50/70 p-3">
+                <div className="space-y-2 rounded-lg border border-dashed border-lime/30 bg-lime/[0.06] p-3">
                   <Label className="text-xs font-semibold">Main Template</Label>
                   <p className="text-[11px] text-muted-foreground">
                     Replace the base template image when the existing design needs fixing.
@@ -1738,11 +1846,13 @@ export default function TemplateEditor() {
                 <div 
                   ref={canvasRef}
                   className="relative bg-[#0e1a09] rounded-lg overflow-hidden mx-auto shadow-inner flex-1"
-                  style={{ 
-                    maxWidth: '100%',
+                  style={{
                     width: '100%',
-                    aspectRatio: imageSize.width && imageSize.height 
-                      ? `${imageSize.width}/${imageSize.height}` 
+                    maxWidth: imageSize.width && imageSize.height
+                      ? `min(100%, calc((100vh - 320px) * ${imageSize.width / imageSize.height}))`
+                      : '100%',
+                    aspectRatio: imageSize.width && imageSize.height
+                      ? `${imageSize.width}/${imageSize.height}`
                       : '16/9',
                     transform: `scale(${zoom})`,
                     transformOrigin: 'center',
@@ -1756,7 +1866,7 @@ export default function TemplateEditor() {
                   onTouchEnd={handleMouseUp}
                   onMouseLeave={handleMouseUp}
                   onClick={(e) => {
-                    if (e.target === e.currentTarget) {
+                    if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.canvasBg) {
                       setSelectedField(null);
                       setIsPropertiesOpen(false);
                     }
@@ -1764,12 +1874,13 @@ export default function TemplateEditor() {
                 >
                   {/* Grid overlay */}
                   {(snapToGrid || showGrid) && (
-                    <div 
-                      className="absolute inset-0 pointer-events-none"
+                    <div
+                      data-canvas-bg="true"
+                      className="absolute inset-0"
                       style={{
                         backgroundImage: `
-                          repeating-linear-gradient(0deg, transparent, transparent ${gridSize - 0.5}%, rgba(59, 130, 246, ${showGrid ? '0.15' : '0.1'}) ${gridSize - 0.5}%, rgba(59, 130, 246, ${showGrid ? '0.15' : '0.1'}) ${gridSize}%),
-                          repeating-linear-gradient(90deg, transparent, transparent ${gridSize - 0.5}%, rgba(59, 130, 246, ${showGrid ? '0.15' : '0.1'}) ${gridSize - 0.5}%, rgba(59, 130, 246, ${showGrid ? '0.15' : '0.1'}) ${gridSize}%)
+                          repeating-linear-gradient(0deg, transparent, transparent ${gridSize - 0.5}%, rgba(163, 230, 53, ${showGrid ? '0.15' : '0.1'}) ${gridSize - 0.5}%, rgba(163, 230, 53, ${showGrid ? '0.15' : '0.1'}) ${gridSize}%),
+                          repeating-linear-gradient(90deg, transparent, transparent ${gridSize - 0.5}%, rgba(163, 230, 53, ${showGrid ? '0.15' : '0.1'}) ${gridSize - 0.5}%, rgba(163, 230, 53, ${showGrid ? '0.15' : '0.1'}) ${gridSize}%)
                         `,
                         backgroundSize: `${gridSize}% ${gridSize}%`
                       }}
@@ -1780,7 +1891,7 @@ export default function TemplateEditor() {
                     <img
                       src={project.template_image_url}
                       alt="Template"
-                      className="w-full h-full object-contain pointer-events-none"
+                      className="absolute inset-0 w-full h-full object-fill pointer-events-none"
                       onLoad={handleImageLoad}
                       draggable={false}
                     />
@@ -1814,13 +1925,15 @@ export default function TemplateEditor() {
 
                 <div className="mt-3 md:mt-6 pt-3 md:pt-4 border-t">
                   <p className="text-xs md:text-sm text-muted-foreground text-center">
-                    💡 <span className="font-semibold">Tips:</span> Tap/drag to move • Drag corner to resize • {isMobile ? 'Tap' : 'Click'} for properties
+                    <span className="font-semibold text-lime">Tips:</span> Drag to move · corner to resize · arrow keys nudge · {isMobile ? 'tap' : 'click'} for properties
                   </p>
                   {!isMobile && (
                     <div className="flex gap-2 text-xs text-muted-foreground justify-center mt-2">
                       <kbd className="px-2 py-1 bg-muted rounded">Ctrl+Z</kbd> Undo
                       <kbd className="px-2 py-1 bg-muted rounded">Ctrl+D</kbd> Duplicate
                       <kbd className="px-2 py-1 bg-muted rounded">Del</kbd> Delete
+                      <kbd className="px-2 py-1 bg-muted rounded">Ctrl+S</kbd> Save
+                      <kbd className="px-2 py-1 bg-muted rounded">Ctrl+V</kbd> Paste
                     </div>
                   )}
                 </div>
@@ -1844,7 +1957,7 @@ export default function TemplateEditor() {
               </DrawerDescription>
             </DrawerHeader>
             <div className="overflow-y-auto p-4">
-              <PropertiesPanel />
+              {PropertiesPanel()}
             </div>
           </DrawerContent>
         </Drawer>
@@ -1857,7 +1970,7 @@ export default function TemplateEditor() {
             onClick={() => addField('text')}
             size="lg"
             disabled={!canEditTemplate}
-            className="rounded-full w-14 h-14 shadow-2xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+            className="rounded-full w-14 h-14 shadow-2xl"
           >
             <Type className="w-6 h-6" />
           </Button>
@@ -1865,7 +1978,7 @@ export default function TemplateEditor() {
             onClick={() => addField('photo')}
             size="lg"
             disabled={!canEditTemplate}
-            className="rounded-full w-14 h-14 shadow-2xl bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800"
+            className="glass-chip rounded-full w-14 h-14 shadow-2xl text-white"
           >
             <Image className="w-6 h-6" />
           </Button>
