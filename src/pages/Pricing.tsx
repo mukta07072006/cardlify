@@ -213,8 +213,8 @@ export default function Pricing() {
                 delay={i * 110}
                 className={`hover-lift relative flex flex-col rounded-[1.75rem] border p-7 sm:p-8 ${
                   plan.popular
-                    ? 'border-foreground/15 bg-foreground text-paper'
-                    : 'border-foreground/10 bg-white/60'
+                    ? 'border-foreground/15 bg-lime text-black'
+                    : 'border-foreground/10 bg-white/[0.05]'
                 }`}
               >
                 {plan.popular && (

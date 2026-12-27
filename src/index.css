@@ -7,58 +7,57 @@
 
 @layer base {
   :root {
-    /* Paper + ink */
-    --background: 43 27% 93%;
-    --foreground: 48 9% 8%;
-    --paper: 43 27% 93%;
-    --ink: 48 9% 8%;
+    /* Verse dark: near-black green, lime glow, glass surfaces */
+    --background: 100 48% 4%;
+    --foreground: 90 32% 94%;
+    --paper: 90 32% 94%;
+    --ink: 100 45% 5%;
 
-    /* Accents */
-    --lime: 73 100% 62%;
-    --lilac: 249 100% 91%;
-    --coral: 14 100% 62%;
+    --lime: 84 100% 62%;
+    --lilac: 249 60% 32%;
+    --coral: 14 100% 64%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 48 9% 8%;
+    --card: 100 38% 8%;
+    --card-foreground: 90 32% 94%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 48 9% 8%;
+    --popover: 100 38% 8%;
+    --popover-foreground: 90 32% 94%;
 
-    --primary: 48 9% 8%;
-    --primary-foreground: 43 27% 93%;
+    --primary: 84 100% 62%;
+    --primary-foreground: 100 50% 6%;
 
-    --secondary: 44 22% 88%;
-    --secondary-foreground: 48 9% 8%;
+    --secondary: 100 32% 14%;
+    --secondary-foreground: 90 32% 94%;
 
-    --muted: 44 20% 89%;
-    --muted-foreground: 45 6% 38%;
+    --muted: 100 30% 12%;
+    --muted-foreground: 90 14% 66%;
 
-    --accent: 73 100% 62%;
-    --accent-foreground: 48 9% 8%;
+    --accent: 84 100% 62%;
+    --accent-foreground: 100 50% 6%;
 
-    --destructive: 8 88% 55%;
+    --destructive: 8 88% 58%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 152 55% 40%;
-    --success-foreground: 0 0% 100%;
+    --success: 140 70% 50%;
+    --success-foreground: 100 50% 6%;
 
-    --warning: 38 92% 50%;
-    --warning-foreground: 48 9% 8%;
+    --warning: 38 92% 55%;
+    --warning-foreground: 100 50% 6%;
 
-    --border: 45 15% 84%;
-    --input: 45 15% 84%;
-    --ring: 48 9% 8%;
+    --border: 100 24% 18%;
+    --input: 100 24% 20%;
+    --ring: 84 100% 62%;
 
     --radius: 1.25rem;
 
-    --sidebar-background: 48 9% 8%;
-    --sidebar-foreground: 43 27% 93%;
-    --sidebar-primary: 73 100% 62%;
-    --sidebar-primary-foreground: 48 9% 8%;
-    --sidebar-accent: 48 8% 16%;
-    --sidebar-accent-foreground: 43 27% 93%;
-    --sidebar-border: 48 8% 20%;
-    --sidebar-ring: 73 100% 62%;
+    --sidebar-background: 100 48% 5%;
+    --sidebar-foreground: 90 32% 94%;
+    --sidebar-primary: 84 100% 62%;
+    --sidebar-primary-foreground: 100 50% 6%;
+    --sidebar-accent: 100 32% 14%;
+    --sidebar-accent-foreground: 90 32% 94%;
+    --sidebar-border: 100 24% 16%;
+    --sidebar-ring: 84 100% 62%;
   }
 
   .dark {
@@ -103,6 +102,10 @@
 
   body {
     @apply bg-background text-foreground;
+    background-image:
+      radial-gradient(1100px 620px at 82% -12%, hsl(96 90% 42% / 0.20), transparent 62%),
+      radial-gradient(900px 700px at 4% 112%, hsl(110 85% 30% / 0.16), transparent 60%);
+    background-attachment: fixed;
     font-family: "Space Grotesk", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -172,20 +175,20 @@
 
   .surface {
     border-radius: 1.75rem;
-    border: 1px solid hsl(var(--ink) / 0.08);
-    background: hsl(0 0% 100% / 0.72);
+    border: 1px solid hsl(90 100% 80% / 0.13);
+    background: linear-gradient(165deg, hsl(100 45% 22% / 0.30), hsl(100 40% 8% / 0.55));
     backdrop-filter: blur(12px);
     box-shadow: 0 20px 45px -38px hsl(var(--ink) / 0.55);
   }
 
   .surface-flat {
     border-radius: 1.5rem;
-    border: 1px solid hsl(var(--ink) / 0.08);
-    background: hsl(0 0% 100% / 0.55);
+    border: 1px solid hsl(90 100% 80% / 0.13);
+    background: hsl(100 40% 10% / 0.5);
   }
 
   .hairline {
-    border-color: hsl(var(--ink) / 0.1);
+    border-color: hsl(90 100% 80% / 0.12);
   }
 
   .hover-lift {

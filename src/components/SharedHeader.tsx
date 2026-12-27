@@ -22,13 +22,13 @@ export default function SharedHeader() {
   const links = user ? [...NAV_LINKS, { label: 'Dashboard', path: '/dashboard' }] : NAV_LINKS;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-foreground/10 bg-background/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#070d05]/80 backdrop-blur-xl">
       <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between px-5 sm:px-6">
         <Link to="/" aria-label="Cardlify home" className="shrink-0">
           <Wordmark />
         </Link>
 
-        <nav className="hidden items-center gap-1 rounded-full border border-foreground/10 bg-white/50 p-1.5 md:flex">
+        <nav className="glass-chip hidden items-center gap-1 rounded-full p-1.5 md:flex">
           {links.map((link) => (
             <NavLink
               key={link.path}
@@ -38,7 +38,7 @@ export default function SharedHeader() {
                 cn(
                   'rounded-full px-4 py-2 text-[13px] font-medium transition-colors',
                   isActive
-                    ? 'bg-foreground text-paper'
+                    ? 'bg-lime font-medium text-black'
                     : 'text-foreground/60 hover:bg-foreground/[0.06] hover:text-foreground',
                 )
               }
@@ -93,7 +93,7 @@ export default function SharedHeader() {
       </div>
 
       {open && (
-        <div className="border-t border-foreground/10 bg-background px-5 pb-6 pt-4 md:hidden">
+        <div className="border-t border-white/10 bg-[#070d05] px-5 pb-6 pt-4 md:hidden">
           <div className="flex flex-col">
             {links.map((link) => (
               <NavLink

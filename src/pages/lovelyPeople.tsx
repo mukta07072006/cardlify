@@ -165,7 +165,7 @@ export default function LovelyPeople() {
               placeholder="Search a lovely person…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-12 rounded-full border-foreground/15 bg-white/70 pl-11"
+              className="h-12 rounded-full border-foreground/15 bg-white/[0.05] pl-11"
             />
           </div>
 
@@ -181,7 +181,7 @@ export default function LovelyPeople() {
                     placeholder="Name"
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
-                    className="h-9 rounded-full border-foreground/15 bg-white/70"
+                    className="h-9 rounded-full border-foreground/15 bg-white/[0.05]"
                   />
                   <Button size="sm" onClick={addPerson} disabled={adding || !newName.trim()}>
                     {adding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Save'}
@@ -202,7 +202,7 @@ export default function LovelyPeople() {
           )}
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-white/60">
+        <div className="mt-6 overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-white/[0.05]">
           <div className="flex items-center justify-between border-b border-foreground/10 px-6 py-4">
             <span className="mono-label text-[9px] text-foreground/35">Name</span>
             <span className="mono-label text-[9px] text-foreground/35">Card</span>
@@ -225,7 +225,7 @@ export default function LovelyPeople() {
               .map((person, index) => (
                 <div
                   key={person.id}
-                  className="group flex items-center justify-between gap-4 border-b border-foreground/[0.07] px-5 py-4 transition-colors last:border-0 hover:bg-white/70 sm:px-6"
+                  className="group flex items-center justify-between gap-4 border-b border-foreground/[0.07] px-5 py-4 transition-colors last:border-0 hover:bg-white/[0.05] sm:px-6"
                 >
                   <div className="flex min-w-0 items-center gap-4">
                     <span className="mono-label w-7 shrink-0 text-[9px] text-foreground/25">

@@ -122,7 +122,7 @@ export default function Dashboard() {
             <div className="flex items-center gap-3">
               <span
                 className={`mono-label rounded-full px-3 py-1.5 text-[10px] ${
-                  isElite ? 'bg-foreground text-lime' : 'border border-foreground/15 text-foreground/50'
+                  isElite ? 'bg-lime text-black' : 'border border-foreground/15 text-foreground/50'
                 }`}
               >
                 {isElite ? 'Elite member' : 'Free plan'}
@@ -183,9 +183,9 @@ export default function Dashboard() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search projects…"
                 aria-label="Search projects"
-                className="h-11 flex-1 rounded-full border border-foreground/15 bg-white/70 px-5 text-sm outline-none transition focus:border-foreground/40"
+                className="h-11 flex-1 rounded-full border border-foreground/15 bg-white/[0.05] px-5 text-sm outline-none transition focus:border-foreground/40"
               />
-              <div className="flex gap-1 rounded-full border border-foreground/10 bg-white/50 p-1">
+              <div className="flex gap-1 rounded-full border border-foreground/10 bg-white/[0.05] p-1">
                 {(['all', 'active', 'inactive'] as const).map((status) => (
                   <button
                     key={status}
@@ -193,7 +193,7 @@ export default function Dashboard() {
                     onClick={() => setStatusFilter(status)}
                     className={`rounded-full px-4 py-2 text-xs capitalize transition ${
                       statusFilter === status
-                        ? 'bg-foreground text-paper'
+                        ? 'bg-lime text-black'
                         : 'text-foreground/50 hover:text-foreground'
                     }`}
                   >
@@ -207,7 +207,7 @@ export default function Dashboard() {
 
         <div className="mt-8">
           {projects.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-[2rem] border border-dashed border-foreground/20 bg-white/40 px-6 py-24 text-center">
+            <div className="flex flex-col items-center justify-center rounded-[2rem] border border-dashed border-foreground/20 bg-white/[0.04] px-6 py-24 text-center">
               <div className="grid h-16 w-16 place-items-center rounded-2xl bg-lilac/70">
                 <LayoutGrid className="h-7 w-7 text-foreground/60" />
               </div>
@@ -224,7 +224,7 @@ export default function Dashboard() {
               {visibleProjects.map((project) => (
                 <article
                   key={project.id}
-                  className="hover-lift group flex flex-col overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-white/60"
+                  className="hover-lift group flex flex-col overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-white/[0.05]"
                 >
                   <button
                     type="button"
@@ -242,7 +242,7 @@ export default function Dashboard() {
                         <FolderOpen className="h-9 w-9 text-foreground/25" />
                       </div>
                     )}
-                    <span className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 backdrop-blur">
+                    <span className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-black/55 text-white px-3 py-1.5 backdrop-blur">
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${
                           project.status === 'active' ? 'bg-lime' : 'bg-foreground/25'

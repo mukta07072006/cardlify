@@ -386,24 +386,24 @@ export default function Admin() {
       <main className="container mx-auto px-6 py-10 relative z-10">
         <Tabs defaultValue="users" className="space-y-8">
           <div className="flex items-center justify-between">
-            <TabsList className="bg-white/50 border border-rose-100 p-1 rounded-2xl h-auto shadow-sm backdrop-blur-sm">
+            <TabsList className="bg-white/[0.05] border border-rose-100 p-1 rounded-2xl h-auto shadow-sm backdrop-blur-sm">
               <TabsTrigger 
                 value="users" 
-                className="rounded-xl px-6 py-2.5 data-[state=active]:bg-foreground data-[state=active]:text-white data-[state=active]:shadow-md transition-all duration-300"
+                className="rounded-xl px-6 py-2.5 data-[state=active]:bg-lime data-[state=active]:text-black data-[state=active]:shadow-md transition-all duration-300"
               >
                 <Users className="w-4 h-4 mr-2" />
                 Users
               </TabsTrigger>
               <TabsTrigger 
                 value="projects" 
-                className="rounded-xl px-6 py-2.5 data-[state=active]:bg-foreground data-[state=active]:text-white data-[state=active]:shadow-md transition-all duration-300"
+                className="rounded-xl px-6 py-2.5 data-[state=active]:bg-lime data-[state=active]:text-black data-[state=active]:shadow-md transition-all duration-300"
               >
                 <FolderOpen className="w-4 h-4 mr-2" />
                 Projects
               </TabsTrigger>
               <TabsTrigger 
                 value="templates" 
-                className="rounded-xl px-6 py-2.5 data-[state=active]:bg-foreground data-[state=active]:text-white data-[state=active]:shadow-md transition-all duration-300"
+                className="rounded-xl px-6 py-2.5 data-[state=active]:bg-lime data-[state=active]:text-black data-[state=active]:shadow-md transition-all duration-300"
               >
                 <LayoutTemplate className="w-4 h-4 mr-2" />
                 Templates
@@ -413,7 +413,7 @@ export default function Admin() {
 
           {/* Elite Duration Management Section */}
           <div className="mb-8">
-            <Card className="border-foreground/10 shadow-studio bg-white/60 backdrop-blur-sm">
+            <Card className="border-foreground/10 shadow-studio bg-white/[0.05] backdrop-blur-sm">
               <CardHeader className="bg-gradient-to-r from-amber-50 to-amber-100/30 border-b border-amber-100 px-8 py-6">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-amber-100 to-amber-50 border border-amber-200 flex items-center justify-center shadow-sm">
@@ -468,7 +468,7 @@ export default function Admin() {
 
           {/* Users Tab */}
           <TabsContent value="users" className="animate-in fade-in-50 duration-500">
-            <Card className="border-foreground/10 shadow-studio bg-white/60 backdrop-blur-sm overflow-hidden">
+            <Card className="border-foreground/10 shadow-studio bg-white/[0.05] backdrop-blur-sm overflow-hidden">
               <CardHeader className="bg-gradient-to-r from-white to-rose-50/30 border-b border-rose-50 px-8 py-6">
                 <CardTitle className="text-xl font-serif text-slate-800">User Management</CardTitle>
                 <CardDescription className="text-slate-500">
@@ -505,7 +505,7 @@ export default function Admin() {
                             className={`rounded-full px-3 py-0.5 border-0 font-normal ${
                               u.subscription_tier === 'elite' 
                                 ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' 
-                                : 'bg-slate-100 text-slate-600'
+                                : 'bg-white/[0.06] text-foreground/60'
                             }`}
                           >
                             {u.subscription_tier === 'elite' ? (
@@ -544,7 +544,7 @@ export default function Admin() {
                                   setSelectedDuration(1);
                                   setDurationUnit('month');
                                 }}
-                                className="rounded-full text-xs font-medium border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-rose-600"
+                                className="rounded-full text-xs font-medium border-white/15 text-foreground/60 hover:bg-white/[0.06] hover:text-rose-600"
                               >
                                 Set Elite
                               </Button>
@@ -561,7 +561,7 @@ export default function Admin() {
 
           {/* Projects Tab */}
           <TabsContent value="projects" className="animate-in fade-in-50 duration-500">
-            <Card className="border-foreground/10 shadow-studio bg-white/60 backdrop-blur-sm overflow-hidden">
+            <Card className="border-foreground/10 shadow-studio bg-white/[0.05] backdrop-blur-sm overflow-hidden">
               <CardHeader className="bg-gradient-to-r from-white to-rose-50/30 border-b border-rose-50 px-8 py-6">
                 <CardTitle className="text-xl font-serif text-slate-800">Project Oversight</CardTitle>
                 <CardDescription className="text-slate-500">
@@ -594,7 +594,7 @@ export default function Admin() {
                             className={`rounded-full px-3 font-normal border-0 ${
                               project.status === 'active' 
                                 ? 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200' 
-                                : 'bg-slate-100 text-slate-500'
+                                : 'bg-white/[0.06] text-foreground/50'
                             }`}
                           >
                             {project.status}
@@ -619,7 +619,7 @@ export default function Admin() {
 
           {/* Templates Tab */}
           <TabsContent value="templates" className="animate-in fade-in-50 duration-500">
-            <Card className="border-foreground/10 shadow-studio bg-white/60 backdrop-blur-sm">
+            <Card className="border-foreground/10 shadow-studio bg-white/[0.05] backdrop-blur-sm">
               <CardHeader className="flex flex-row items-center justify-between border-b border-rose-50 px-8 py-6">
                 <div>
                   <CardTitle className="text-xl font-serif text-slate-800">Template Gallery</CardTitle>
@@ -703,7 +703,7 @@ export default function Admin() {
               <CardContent className="p-8">
                 {templates.length === 0 ? (
                   <div className="text-center py-16 border-2 border-dashed border-rose-100 rounded-2xl bg-rose-50/30">
-                    <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-rose-100">
+                    <div className="w-16 h-16 bg-[#0e1a09] rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-rose-100">
                         <Image className="w-8 h-8 text-rose-300" />
                     </div>
                     <p className="text-slate-800 font-medium">No templates yet</p>
@@ -723,7 +723,7 @@ export default function Admin() {
                             <p className="text-white text-xs font-medium truncate">{template.description}</p>
                           </div>
                         </div>
-                        <CardContent className="p-4 bg-white">
+                        <CardContent className="p-4 bg-[#0e1a09]">
                           <div className="flex items-start justify-between gap-2">
                             <div>
                               <h4 className="font-semibold text-slate-800">{template.name}</h4>

@@ -222,10 +222,10 @@ export function ImageCropper({ file, open, onCancel, onConfirm }: ImageCropperPr
             )}
 
             <div className="pointer-events-none absolute inset-0 opacity-40">
-              <div className="absolute inset-y-0 left-1/3 w-px bg-white/70" />
-              <div className="absolute inset-y-0 left-2/3 w-px bg-white/70" />
-              <div className="absolute inset-x-0 top-1/3 h-px bg-white/70" />
-              <div className="absolute inset-x-0 top-2/3 h-px bg-white/70" />
+              <div className="absolute inset-y-0 left-1/3 w-px bg-white/[0.05]" />
+              <div className="absolute inset-y-0 left-2/3 w-px bg-white/[0.05]" />
+              <div className="absolute inset-x-0 top-1/3 h-px bg-white/[0.05]" />
+              <div className="absolute inset-x-0 top-2/3 h-px bg-white/[0.05]" />
             </div>
           </div>
 
@@ -233,7 +233,7 @@ export function ImageCropper({ file, open, onCancel, onConfirm }: ImageCropperPr
             <button
               type="button"
               aria-label="Zoom out"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-foreground/15 bg-white/70 transition hover:bg-white disabled:opacity-40"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-foreground/15 bg-white/[0.05] transition hover:bg-[#0e1a09] disabled:opacity-40"
               onClick={() => applyZoom(zoom - 0.1)}
               disabled={zoom <= 1}
             >
@@ -252,7 +252,7 @@ export function ImageCropper({ file, open, onCancel, onConfirm }: ImageCropperPr
             <button
               type="button"
               aria-label="Zoom in"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-foreground/15 bg-white/70 transition hover:bg-white disabled:opacity-40"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-foreground/15 bg-white/[0.05] transition hover:bg-[#0e1a09] disabled:opacity-40"
               onClick={() => applyZoom(zoom + 0.1)}
               disabled={zoom >= MAX_ZOOM}
             >

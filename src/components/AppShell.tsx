@@ -30,7 +30,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background lg:grid lg:grid-cols-[248px_1fr]">
       {/* Sidebar (desktop) */}
-      <aside className="sticky top-0 hidden h-screen flex-col bg-foreground px-5 py-7 text-paper lg:flex">
+      <aside className="sticky top-0 hidden h-screen flex-col border-r border-white/10 bg-black/35 px-5 py-7 text-paper backdrop-blur-xl lg:flex">
         <Link to="/" aria-label="Cardlify home">
           <Wordmark className="text-paper" />
         </Link>
@@ -51,7 +51,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 cn(
                   "flex items-center gap-3 rounded-full px-4 py-2.5 text-sm transition",
                   isActive
-                    ? "bg-paper/12 text-paper"
+                    ? "bg-lime font-medium text-black"
                     : "text-paper/55 hover:bg-paper/8 hover:text-paper",
                 )
               }
@@ -83,7 +83,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
       <div className="min-w-0">
         {/* Top bar (mobile / tablet) */}
-        <header className="sticky top-0 z-50 border-b border-foreground/10 bg-background/85 backdrop-blur-xl lg:hidden">
+        <header className="sticky top-0 z-50 border-b border-white/10 bg-[#070d05]/85 backdrop-blur-xl lg:hidden">
           <div className="flex h-16 items-center justify-between gap-3 px-5">
             <Link to="/" aria-label="Cardlify home">
               <Wordmark />
@@ -97,7 +97,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   className={({ isActive }) =>
                     cn(
                       "grid h-9 w-9 place-items-center rounded-full transition",
-                      isActive ? "bg-foreground text-paper" : "text-foreground/50",
+                      isActive ? "bg-lime text-black" : "text-foreground/50",
                     )
                   }
                 >

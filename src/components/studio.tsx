@@ -15,7 +15,7 @@ export function Wordmark({ className, subtle = false }: { className?: string; su
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={cn("mono-label inline-flex items-center gap-2 text-foreground/50", className)}>
+    <span className={cn("mono-label inline-flex items-center gap-2 text-lime/80", className)}>
       <span className="h-1.5 w-1.5 rounded-full bg-lime ring-1 ring-foreground/25" />
       {children}
     </span>
@@ -25,7 +25,7 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
 export function Marquee({ items }: { items: string[] }) {
   const row = [...items, ...items];
   return (
-    <div className="relative overflow-hidden border-y border-foreground/10 bg-foreground py-4 text-paper">
+    <div className="relative overflow-hidden border-y border-lime/20 bg-black/40 py-4 text-paper backdrop-blur">
       <div className="marquee-track items-center gap-10 pr-10">
         {row.map((item, i) => (
           <span key={`${item}-${i}`} className="flex items-center gap-10">
@@ -40,7 +40,7 @@ export function Marquee({ items }: { items: string[] }) {
 
 export function StudioFooter() {
   return (
-    <footer className="border-t border-foreground/10 bg-foreground text-paper">
+    <footer className="border-t border-white/10 bg-black/45 text-paper backdrop-blur">
       <div className="mx-auto max-w-[1400px] px-6 py-16 md:py-20">
         <div className="grid gap-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="space-y-6">
